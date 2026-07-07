@@ -1,0 +1,31 @@
+Introduction to Machine Learning
+
+Machine learning is a branch of artificial intelligence that enables computers to learn from
+data without being explicitly programmed. Instead of following rigid, hand-coded rules, machine
+learning algorithms detect patterns in data and use those patterns to make predictions or
+decisions. The field has grown rapidly over the past decade, driven by the availability of
+large datasets, powerful computing hardware, and open-source software frameworks such as
+TensorFlow, PyTorch, and scikit-learn.
+
+There are three primary paradigms in machine learning. Supervised learning involves training a
+model on labeled examples — for instance, a dataset of emails marked as "spam" or "not spam."
+The model learns a mapping from input features to the correct output label and can then classify
+new, unseen emails. Common supervised algorithms include linear regression, decision trees,
+support vector machines, and neural networks. Unsupervised learning, by contrast, works with
+unlabeled data. The goal is to discover hidden structure, such as clusters of similar customers
+or latent topics in a collection of documents. K-means clustering and principal component
+analysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third
+paradigm in which an agent learns by interacting with an environment, receiving rewards for
+desirable actions and penalties for undesirable ones. Reinforcement learning has achieved
+remarkable results in game playing (e.g., AlphaGo) and robotics.
+
+Deep learning, a subfield of machine learning, uses artificial neural networks with many
+layers — hence the term "deep." These deep networks can automatically learn hierarchical
+representations of data, which makes them especially powerful for tasks involving images,
+audio, and text. Convolutional neural networks (CNNs) excel at image classification and object
+detection, while recurrent neural networks (RNNs) and transformers are the backbone of modern
+natural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on
+vast corpora of text and can generate human-like responses, summarize documents, translate
+languages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique
+that combines the generative power of LLMs with an external knowledge base, enabling more
+accurate and grounded answers by retrieving relevant documents before generating a response.

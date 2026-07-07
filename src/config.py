@@ -1,0 +1,59 @@
+"""
+Centralized configuration module for the RAG-Based Q&A System.
+
+Uses pydantic-settings to load configuration from environment variables
+and .env files with sensible defaults for local development.
+"""
+
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Application settings loaded from environment variables and .env file.
+
+    All settings have sensible defaults for local development with Ollama
+    and ChromaDB. Override via environment variables or a .env file.
+    """
+
+    model_config = SettingsConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=False,
+    )
+
+    # ── Ollama ────────────────────────────────────────────────────────────
+    ollama_base_url: str = "http://localhost:11434"
+    llm_model: str = "llama3.2"
+    embedding_model: str = "nomic-embed-text"
+    llm_temperature: float = 0.7
+
+    # ── ChromaDB ──────────────────────────────────────────────────────────
+    chroma_persist_dir: str = "./chroma_db"
+    collection_name: str = "documents"
+
+    # ── RAG ───────────────────────────────────────────────────────────────
+    chunk_size: int = 1000
+    chunk_overlap: int = 200
+    retriever_k: int = 5
+
+    # ── API ───────────────────────────────────────────────────────────────
+    api_host: str = "0.0.0.0"
+    api_port: int = 8000
+    upload_dir: str = "./data/uploads"
+    max_file_size_mb: int = 50
+
+    # ── Features ──────────────────────────────────────────────────────────
+    enable_reranking: bool = False
+    enable_hybrid_search: bool = False
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return a cached singleton of the application settings.
+
+    The first call creates the ``Settings`` instance (reading env / .env);
+    subsequent calls return the same object without re-parsing.
+    """
+    return Settings()
