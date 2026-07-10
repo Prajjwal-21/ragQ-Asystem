@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     api_port: int = 8000
     upload_dir: str = "./data/uploads"
     max_file_size_mb: int = 50
+    session_db_path: str = "./data/sessions.db"
 
     # ── Features ──────────────────────────────────────────────────────────
     enable_reranking: bool = False

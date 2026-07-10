@@ -29,16 +29,26 @@ from api.schemas import (
 )
 from src.config import get_settings
 from src.rag_chain import RAGChain
+from src.session_store import SQLiteSessionStore
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
 # ---------------------------------------------------------------------------
-# In-memory conversation session store
-# Maps session_id → list[HumanMessage | AIMessage]
+# Persistent conversation session store (SQLite-backed)
 # ---------------------------------------------------------------------------
-_sessions: dict[str, list] = {}
+_session_store: SQLiteSessionStore | None = None
+
+
+def _get_session_store() -> SQLiteSessionStore:
+    """Lazy-initialize the session store singleton."""
+    global _session_store
+    if _session_store is None:
+        settings = get_settings()
+        _session_store = SQLiteSessionStore(settings.session_db_path)
+    return _session_store
+
 
 # Allowed upload extensions
 _ALLOWED_EXTENSIONS: set[str] = {".pdf", ".txt", ".md"}
@@ -53,11 +63,12 @@ def _get_or_create_session(session_id: str | None) -> tuple[str | None, list]:
 
     If *session_id* is ``None`` the caller does not want history tracking and
     an empty list is returned.  Otherwise the existing history for the id is
-    looked up (or an empty one is created).
+    loaded from the persistent session store.
     """
     if session_id is None:
         return None, []
-    history = _sessions.setdefault(session_id, [])
+    store = _get_session_store()
+    history = store.get_history(session_id)
     return session_id, history
 
 
@@ -211,8 +222,9 @@ async def ask_question(
 
     # --- Update session history -------------------------------------------
     if session_id is not None:
-        chat_history.append(HumanMessage(content=body.question))
-        chat_history.append(AIMessage(content=result["answer"]))
+        store = _get_session_store()
+        store.append(session_id, HumanMessage(content=body.question))
+        store.append(session_id, AIMessage(content=result["answer"]))
 
     sources = [
         SourceInfo(

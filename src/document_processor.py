@@ -42,10 +42,14 @@ class DocumentProcessor:
         chunks = processor.process("data/uploads/paper.pdf")
     """
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        chunk_size: int | None = None,
+        chunk_overlap: int | None = None,
+    ) -> None:
         settings = get_settings()
-        self._chunk_size: int = settings.chunk_size
-        self._chunk_overlap: int = settings.chunk_overlap
+        self._chunk_size: int = chunk_size if chunk_size is not None else settings.chunk_size
+        self._chunk_overlap: int = chunk_overlap if chunk_overlap is not None else settings.chunk_overlap
         self._splitter = RecursiveCharacterTextSplitter(
             chunk_size=self._chunk_size,
             chunk_overlap=self._chunk_overlap,
