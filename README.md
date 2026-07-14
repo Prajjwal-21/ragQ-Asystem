@@ -209,16 +209,28 @@ ragqa/
 │   ├── vectorstore.py          # ChromaDB vector store manager
 │   ├── retriever.py            # Basic, hybrid & re-ranked retrieval
 │   ├── rag_chain.py            # End-to-end RAG orchestration
+│   ├── session_store.py        # SQLite-backed persistent sessions
 │   └── llm.py                  # LLM client wrapper
+│
+├── eval/                       # Evaluation & benchmarking
+│   ├── __init__.py
+│   ├── eval_dataset.json       # 20-question evaluation dataset
+│   ├── evaluate_rag.py         # RAGAS evaluation across strategies
+│   ├── benchmark.py            # Latency & throughput benchmarks
+│   ├── chunking_analysis.py    # Chunk size/overlap analysis
+│   └── results/                # Generated reports (JSON + Markdown)
 │
 ├── frontend/                   # Streamlit chat UI
 │   └── app.py                  # Main Streamlit application
 │
 ├── tests/                      # Test suite
 │   ├── __init__.py
-│   ├── conftest.py             # Shared fixtures
+│   ├── conftest.py             # Shared fixtures & mocks
 │   ├── test_document_processor.py
-│   └── test_api.py
+│   ├── test_vectorstore.py     # VectorStoreManager CRUD tests
+│   ├── test_retriever.py       # RetrieverFactory strategy tests
+│   ├── test_rag_chain.py       # RAGChain unit tests
+│   └── test_api.py             # FastAPI endpoint tests
 │
 ├── data/
 │   ├── sample_docs/            # Sample documents for testing
@@ -252,9 +264,41 @@ Results are fused using Reciprocal Rank Fusion (RRF), improving recall for queri
 
 When `ENABLE_RERANKING=true`, retrieved chunks are re-scored using a cross-encoder model (`sentence-transformers`). This adds latency but significantly improves precision — the most relevant chunks float to the top.
 
-### Conversation Memory
+### Conversation Memory (Persistent)
 
-Each chat session is tracked via a `session_id`. The system maintains conversation history so follow-up questions like *"Can you elaborate on that?"* are understood in context.
+Each chat session is tracked via a `session_id` and persisted in a **SQLite database** (`data/sessions.db`). Conversation history survives API restarts, so follow-up questions like *"Can you elaborate on that?"* are understood in context even after server downtime.
+
+---
+
+## 📊 Evaluation & Benchmarks
+
+The project includes a comprehensive evaluation framework under `eval/`:
+
+```bash
+# RAGAS evaluation across all 3 retrieval strategies (requires Ollama running)
+python -m eval.evaluate_rag
+
+# Latency & throughput benchmarks
+python -m eval.benchmark
+
+# Chunking strategy analysis (chunk_size × chunk_overlap)
+python -m eval.chunking_analysis
+```
+
+All results are saved to `eval/results/` as both JSON (machine-readable) and Markdown (human-readable) reports.
+
+### Evaluation Metrics
+
+When RAGAS is installed, the evaluation measures:
+
+| Metric | What It Measures |
+|--------|------------------|
+| **Faithfulness** | Is the answer grounded in the retrieved context? |
+| **Answer Relevancy** | Does the answer address the question? |
+| **Context Precision** | Are the retrieved chunks relevant to the question? |
+| **Context Recall** | Does the context cover the ground-truth answer? |
+
+When RAGAS is unavailable, proxy metrics (answer rate, context count, latency) are computed instead.
 
 ---
 
@@ -266,17 +310,18 @@ Run the full test suite:
 # All tests with verbose output
 pytest tests/ -v
 
-# Only document processor tests
-pytest tests/test_document_processor.py -v
-
-# Only API tests
-pytest tests/test_api.py -v
-
 # With coverage report
 pytest tests/ -v --cov=src --cov=api --cov-report=term-missing
+
+# Individual test modules
+pytest tests/test_document_processor.py -v  # Document loading & chunking
+pytest tests/test_vectorstore.py -v         # ChromaDB CRUD operations
+pytest tests/test_retriever.py -v           # Retrieval strategy tests
+pytest tests/test_rag_chain.py -v           # RAG pipeline unit tests
+pytest tests/test_api.py -v                 # FastAPI endpoint tests
 ```
 
-> **Note:** API tests mock the LLM/Ollama backend so they run without a live model server.
+> **Note:** Unit tests use mocked LLM/embeddings, so they run without Ollama. API tests use a real RAG chain (requires Ollama).
 
 ---
 
@@ -286,7 +331,9 @@ pytest tests/ -v --cov=src --cov=api --cov-report=term-missing
 - [ ] **DOCX / CSV / XLSX support** — broader document format coverage
 - [ ] **Authentication & multi-tenancy** — per-user document stores
 - [ ] **Streaming responses** — token-by-token LLM output via SSE
-- [ ] **RAGAS evaluation pipeline** — automated retrieval & generation quality metrics
+- [x] **RAGAS evaluation pipeline** — automated retrieval & generation quality metrics
+- [x] **Persistent conversation memory** — SQLite-backed session store
+- [x] **Performance benchmarks** — ingestion and query latency measurement
 - [ ] **GPU acceleration** — CUDA support for local embedding & LLM inference
 - [ ] **Prometheus metrics** — observability dashboard for production monitoring
 

@@ -7,6 +7,7 @@ from unittest.mock import patch, MagicMock
 
 import pytest
 from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
 
 from src.retriever import RetrieverFactory
 
@@ -15,7 +16,7 @@ from src.retriever import RetrieverFactory
 def mock_vsm():
     """Return a mock VectorStoreManager."""
     mock = MagicMock()
-    mock.get_retriever.return_value = MagicMock()
+    mock.get_retriever.return_value = MagicMock(spec=BaseRetriever)
     mock.get_all_documents.return_value = [
         Document(page_content="Test document 1", metadata={}),
         Document(page_content="Test document 2", metadata={}),
