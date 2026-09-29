@@ -49,7 +49,9 @@ class DocumentProcessor:
     ) -> None:
         settings = get_settings()
         self._chunk_size: int = chunk_size if chunk_size is not None else settings.chunk_size
-        self._chunk_overlap: int = chunk_overlap if chunk_overlap is not None else settings.chunk_overlap
+        self._chunk_overlap: int = (
+            chunk_overlap if chunk_overlap is not None else settings.chunk_overlap
+        )
         self._splitter = RecursiveCharacterTextSplitter(
             chunk_size=self._chunk_size,
             chunk_overlap=self._chunk_overlap,
@@ -83,9 +85,7 @@ class DocumentProcessor:
         loader_cls = _LOADER_MAP.get(ext)
         if loader_cls is None:
             supported = ", ".join(sorted(_LOADER_MAP.keys()))
-            raise ValueError(
-                f"Unsupported file type '{ext}'. Supported types: {supported}"
-            )
+            raise ValueError(f"Unsupported file type '{ext}'. Supported types: {supported}")
 
         logger.info("Loading document: %s (type=%s)", file_path, ext)
         loader = loader_cls(str(path))
@@ -172,8 +172,7 @@ class DocumentProcessor:
 
         chunks = self._splitter.split_documents(documents)
         logger.info(
-            "Split %d document(s) into %d chunk(s) "
-            "(chunk_size=%d, overlap=%d)",
+            "Split %d document(s) into %d chunk(s) (chunk_size=%d, overlap=%d)",
             len(documents),
             len(chunks),
             self._chunk_size,

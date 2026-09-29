@@ -1,0 +1,38 @@
+[project]
+name = "ragqa"
+version = "1.0.0"
+description = "Local retrieval-augmented Q&A over your documents with Ollama, ChromaDB, FastAPI and Streamlit"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "integration: needs a running Ollama server with the configured models (skipped otherwise)",
+]
+
+[tool.coverage.run]
+source = ["src", "api"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = [".venv", "chroma_db*"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "F",   # pyflakes
+    "I",   # isort
+    "B",   # bugbear
+    "UP",  # pyupgrade
+    "SIM", # simplify
+]
+ignore = [
+    "B008", # FastAPI's Depends() in argument defaults is idiomatic
+    "E501", # line length is handled by `ruff format`
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["src", "api", "eval", "tests"]

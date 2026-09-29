@@ -2,9 +2,6 @@
 Tests for src.document_processor.DocumentProcessor
 """
 
-import os
-import tempfile
-
 import pytest
 
 from src.document_processor import DocumentProcessor

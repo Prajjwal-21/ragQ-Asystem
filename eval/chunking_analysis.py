@@ -11,18 +11,17 @@ Usage:
 import json
 import os
 import shutil
+import statistics
 import sys
 import time
-import statistics
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.config import get_settings
 from src.document_processor import DocumentProcessor
 from src.rag_chain import RAGChain
-
 
 CHUNKING_CONFIGS = [
     {"chunk_size": 500, "chunk_overlap": 50},
@@ -76,10 +75,7 @@ def analyze_config(chunk_size: int, chunk_overlap: int, config_idx: int) -> dict
     avg_contexts = statistics.mean(context_counts)
 
     # Cleanup
-    try:
-        shutil.rmtree(persist_dir, ignore_errors=True)
-    except Exception:
-        pass
+    shutil.rmtree(persist_dir, ignore_errors=True)
 
     return {
         "chunk_size": chunk_size,
@@ -113,15 +109,17 @@ def generate_chunking_report(results: list[dict], output_dir: Path) -> None:
             f"{r['avg_latency_ms']:.1f} | {r['avg_contexts']:.1f} |"
         )
 
-    lines.extend([
-        "",
-        "## Analysis",
-        "",
-        "- **Smaller chunks** (500) produce more granular retrieval but increase index size",
-        "- **Larger chunks** (2000) preserve more context per chunk but may retrieve irrelevant content",
-        "- **Overlap** helps maintain context continuity at chunk boundaries",
-        "- The optimal configuration depends on your specific document structure and query patterns",
-    ])
+    lines.extend(
+        [
+            "",
+            "## Analysis",
+            "",
+            "- **Smaller chunks** (500) produce more granular retrieval but increase index size",
+            "- **Larger chunks** (2000) preserve more context per chunk but may retrieve irrelevant content",
+            "- **Overlap** helps maintain context continuity at chunk boundaries",
+            "- The optimal configuration depends on your specific document structure and query patterns",
+        ]
+    )
 
     md_path = output_dir / "chunking_analysis.md"
     with open(md_path, "w") as f:
@@ -143,8 +141,10 @@ def main():
     results = []
     for i, config in enumerate(CHUNKING_CONFIGS):
         print(f"\n{'─' * 40}")
-        print(f"📐 Config {i + 1}/{len(CHUNKING_CONFIGS)}: "
-              f"size={config['chunk_size']}, overlap={config['chunk_overlap']}")
+        print(
+            f"📐 Config {i + 1}/{len(CHUNKING_CONFIGS)}: "
+            f"size={config['chunk_size']}, overlap={config['chunk_overlap']}"
+        )
         print(f"{'─' * 40}")
 
         result = analyze_config(config["chunk_size"], config["chunk_overlap"], i)

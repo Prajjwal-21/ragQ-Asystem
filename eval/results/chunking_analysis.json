@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-09-29 23:28:02",
+  "results": [
+    {
+      "chunk_size": 500,
+      "chunk_overlap": 50,
+      "num_chunks": 7,
+      "avg_latency_ms": 3854.6,
+      "avg_contexts": 5
+    },
+    {
+      "chunk_size": 500,
+      "chunk_overlap": 100,
+      "num_chunks": 8,
+      "avg_latency_ms": 4366.4,
+      "avg_contexts": 5
+    },
+    {
+      "chunk_size": 1000,
+      "chunk_overlap": 200,
+      "num_chunks": 3,
+      "avg_latency_ms": 3668.4,
+      "avg_contexts": 3
+    },
+    {
+      "chunk_size": 2000,
+      "chunk_overlap": 400,
+      "num_chunks": 2,
+      "avg_latency_ms": 4591.3,
+      "avg_contexts": 2
+    }
+  ]
+}

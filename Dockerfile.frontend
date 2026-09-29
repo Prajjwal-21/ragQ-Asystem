@@ -3,11 +3,16 @@
 # ──────────────────────────────────────────────────────────────────────────
 FROM python:3.11-slim
 
+ENV PYTHONUNBUFFERED=1
+
+RUN useradd --create-home --uid 1000 app
 WORKDIR /app
 
-RUN pip install --no-cache-dir streamlit requests
+COPY frontend/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
 
 COPY frontend/ ./frontend/
+USER app
 
 EXPOSE 8501
 

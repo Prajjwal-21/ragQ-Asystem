@@ -1,0 +1,30 @@
+{
+  "timestamp": "2026-09-29 23:26:31",
+  "ingestion": {
+    "mean_ms": 384.7,
+    "std_ms": 498.0
+  },
+  "queries": [
+    {
+      "strategy": "Basic",
+      "avg_latency_ms": 6216.7,
+      "std_latency_ms": 6047.0,
+      "min_latency_ms": 3108.8,
+      "max_latency_ms": 17007.6
+    },
+    {
+      "strategy": "Hybrid",
+      "avg_latency_ms": 7209.2,
+      "std_latency_ms": 5985.4,
+      "min_latency_ms": 3456.9,
+      "max_latency_ms": 17817.0
+    },
+    {
+      "strategy": "Re-ranked",
+      "avg_latency_ms": 4738.5,
+      "std_latency_ms": 2545.5,
+      "min_latency_ms": 2641.2,
+      "max_latency_ms": 8435.0
+    }
+  ]
+}

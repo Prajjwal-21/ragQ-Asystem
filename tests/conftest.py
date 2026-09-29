@@ -5,13 +5,15 @@ Provides mock components that avoid hitting Ollama / ChromaDB
 so tests can run in CI without external services.
 """
 
-import os
-import tempfile
-from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock
 
 import pytest
 from langchain_core.documents import Document
+from langchain_core.embeddings import DeterministicFakeEmbedding
+from langchain_core.language_models.fake_chat_models import FakeListChatModel
+
+from src.config import get_settings
+from src.rag_chain import RAGChain
 
 
 @pytest.fixture
@@ -91,3 +93,35 @@ def tmp_chroma_dir(tmp_path) -> str:
     chroma_dir = tmp_path / "chroma_test"
     chroma_dir.mkdir()
     return str(chroma_dir)
+
+
+# ── Full pipeline with fake models ────────────────────────────────────────
+
+FAKE_ANSWER = "Deep learning uses neural networks with many layers."
+
+
+@pytest.fixture
+def isolated_settings(tmp_path, monkeypatch):
+    """Point every storage path at *tmp_path* so tests never touch real data."""
+    monkeypatch.setenv("CHROMA_PERSIST_DIR", str(tmp_path / "chroma"))
+    monkeypatch.setenv("COLLECTION_NAME", "test")
+    monkeypatch.setenv("UPLOAD_DIR", str(tmp_path / "uploads"))
+    monkeypatch.setenv("SESSION_DB_PATH", str(tmp_path / "sessions.db"))
+    monkeypatch.setenv("ENABLE_HYBRID_SEARCH", "false")
+    monkeypatch.setenv("ENABLE_RERANKING", "false")
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+@pytest.fixture
+def fake_llm() -> FakeListChatModel:
+    """A chat model that always answers FAKE_ANSWER (and streams it)."""
+    return FakeListChatModel(responses=[FAKE_ANSWER])
+
+
+@pytest.fixture
+def rag_chain(isolated_settings, fake_llm) -> RAGChain:
+    """A real RAGChain (real splitter, ChromaDB and LangChain chains) with
+    fake LLM and embeddings, so the whole pipeline runs without Ollama."""
+    return RAGChain(llm=fake_llm, embeddings=DeterministicFakeEmbedding(size=64))

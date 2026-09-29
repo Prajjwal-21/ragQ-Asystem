@@ -8,7 +8,6 @@ import os
 from unittest.mock import patch
 
 import pytest
-from langchain_core.documents import Document
 
 from src.vectorstore import VectorStoreManager
 
@@ -16,8 +15,11 @@ from src.vectorstore import VectorStoreManager
 @pytest.fixture
 def vsm(tmp_chroma_dir, mock_embeddings):
     """Return a VectorStoreManager with a temp persist dir and mock embeddings."""
-    with patch.dict(os.environ, {"CHROMA_PERSIST_DIR": tmp_chroma_dir, "COLLECTION_NAME": "test_collection"}):
+    with patch.dict(
+        os.environ, {"CHROMA_PERSIST_DIR": tmp_chroma_dir, "COLLECTION_NAME": "test_collection"}
+    ):
         from src.config import get_settings
+
         get_settings.cache_clear()
         with patch("src.vectorstore.get_embedding_model", return_value=mock_embeddings):
             manager = VectorStoreManager()

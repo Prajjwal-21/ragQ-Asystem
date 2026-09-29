@@ -21,6 +21,8 @@ class Settings(BaseSettings):
         env_file=".env",
         env_file_encoding="utf-8",
         case_sensitive=False,
+        # Tolerate stale or unrelated keys in .env instead of refusing to start.
+        extra="ignore",
     )
 
     # ── Ollama ────────────────────────────────────────────────────────────
@@ -28,6 +30,7 @@ class Settings(BaseSettings):
     llm_model: str = "llama3.2"
     embedding_model: str = "nomic-embed-text"
     llm_temperature: float = 0.7
+    llm_max_tokens: int = 1024
 
     # ── ChromaDB ──────────────────────────────────────────────────────────
     chroma_persist_dir: str = "./chroma_db"
@@ -37,13 +40,14 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 200
     retriever_k: int = 5
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    reranker_top_n: int = 3
 
     # ── API ───────────────────────────────────────────────────────────────
-    api_host: str = "0.0.0.0"
-    api_port: int = 8000
     upload_dir: str = "./data/uploads"
     max_file_size_mb: int = 50
     session_db_path: str = "./data/sessions.db"
+    cors_origins: list[str] = ["*"]
 
     # ── Features ──────────────────────────────────────────────────────────
     enable_reranking: bool = False

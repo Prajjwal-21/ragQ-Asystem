@@ -1,32 +1,52 @@
-version: "3.9"
-
 services:
   # ── Ollama LLM Server ──────────────────────────────────────────────────
+  # Only reachable inside the compose network, so it cannot clash with an
+  # Ollama already running on the host.
   ollama:
     image: ollama/ollama:latest
-    ports:
-      - "11434:11434"
     volumes:
       - ollama_data:/root/.ollama
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:11434/api/tags || exit 1"]
-      interval: 15s
+      # The ollama image has no curl; the CLI itself is the probe.
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
       timeout: 5s
-      retries: 5
+      retries: 10
+
+  # ── One-shot model download ────────────────────────────────────────────
+  # Pulls the models on first start; later starts finish in a second
+  # because the models are cached in the ollama_data volume.
+  ollama-pull:
+    image: ollama/ollama:latest
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint:
+      - /bin/sh
+      - -c
+      - ollama pull ${LLM_MODEL:-llama3.2} && ollama pull ${EMBEDDING_MODEL:-nomic-embed-text}
+    depends_on:
+      ollama:
+        condition: service_healthy
+    restart: "no"
 
   # ── FastAPI Backend ────────────────────────────────────────────────────
   api:
     build: .
     ports:
-      - "8000:8000"
+      - "${API_PORT:-8000}:8000"
     volumes:
-      - ./data:/app/data
-      - ./chroma_db:/app/chroma_db
+      - app_data:/app/data
+      - chroma_data:/app/chroma_db
     environment:
+      # docker-compose.host-ollama.yml points this at the host's Ollama.
       - OLLAMA_BASE_URL=http://ollama:11434
+      - LLM_MODEL=${LLM_MODEL:-llama3.2}
+      - EMBEDDING_MODEL=${EMBEDDING_MODEL:-nomic-embed-text}
+      - ENABLE_HYBRID_SEARCH=${ENABLE_HYBRID_SEARCH:-false}
+      - ENABLE_RERANKING=${ENABLE_RERANKING:-false}
     depends_on:
-      ollama:
-        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
 
   # ── Streamlit Frontend ─────────────────────────────────────────────────
   frontend:
@@ -34,11 +54,14 @@ services:
       context: .
       dockerfile: Dockerfile.frontend
     ports:
-      - "8501:8501"
+      - "${UI_PORT:-8501}:8501"
     environment:
       - API_URL=http://api:8000
     depends_on:
-      - api
+      api:
+        condition: service_healthy
 
 volumes:
   ollama_data:
+  app_data:
+  chroma_data:

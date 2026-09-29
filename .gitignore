@@ -8,8 +8,15 @@ venv/
 env/
 
 # Data & Storage
-chroma_db/
+chroma_db*/
 data/uploads/
+data/sessions.db
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
 
 # IDE
 .vscode/

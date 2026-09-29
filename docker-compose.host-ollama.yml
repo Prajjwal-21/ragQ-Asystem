@@ -1,0 +1,12 @@
+# Use the Ollama already running on the host instead of the bundled one.
+# Much faster on macOS, where Ollama in Docker cannot use the Apple GPU.
+#
+#   ollama pull llama3.2 && ollama pull nomic-embed-text
+#   docker compose -f docker-compose.yml -f docker-compose.host-ollama.yml up -d --build api frontend
+services:
+  api:
+    environment:
+      - OLLAMA_BASE_URL=http://host.docker.internal:11434
+    extra_hosts:
+      - "host.docker.internal:host-gateway"   # needed on Linux; built in on Docker Desktop
+    depends_on: !reset {}

@@ -8,6 +8,8 @@ both one-shot Q&A and multi-turn conversational retrieval.
 
 import hashlib
 import logging
+import threading
+from collections.abc import Iterator
 from pathlib import Path
 
 from langchain_classic.chains import create_retrieval_chain
@@ -16,12 +18,13 @@ from langchain_classic.chains.history_aware_retriever import (
     create_history_aware_retriever,
 )
 from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import AIMessage, HumanMessage
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 
 from src.config import get_settings
 from src.document_processor import DocumentProcessor
-from src.embeddings import get_embedding_model
 from src.llm import get_llm
 from src.retriever import RetrieverFactory
 from src.vectorstore import VectorStoreManager
@@ -56,6 +59,10 @@ class RAGChain:
     retrieval-augmented generation chain with optional conversation
     memory.
 
+    The LLM and embedding model default to the Ollama models from the
+    settings but can be injected, which lets the whole pipeline run in
+    tests with fake models.
+
     Example::
 
         rag = RAGChain()
@@ -64,14 +71,27 @@ class RAGChain:
         print(result["answer"])
     """
 
-    def __init__(self) -> None:
-        """Initialise all pipeline components."""
+    def __init__(
+        self,
+        llm: BaseChatModel | None = None,
+        embeddings: Embeddings | None = None,
+    ) -> None:
+        """Initialise all pipeline components.
+
+        Args:
+            llm: Chat model for answering.  Defaults to ``get_llm()``.
+            embeddings: Embedding model.  Defaults to the Ollama model.
+        """
         self._settings = get_settings()
         self._processor = DocumentProcessor()
-        self._vectorstore_manager = VectorStoreManager()
+        self._vectorstore_manager = VectorStoreManager(embeddings=embeddings)
         self._retriever_factory = RetrieverFactory(self._vectorstore_manager)
-        self._llm = get_llm()
-        self._embeddings = get_embedding_model()
+        self._llm = llm or get_llm()
+
+        # Building a hybrid retriever indexes every chunk with BM25, so the
+        # retriever is cached and only rebuilt when the document set changes.
+        self._retriever = None
+        self._retriever_lock = threading.Lock()
 
         logger.info("RAGChain initialised")
 
@@ -107,11 +127,33 @@ class RAGChain:
         chunks = self._processor.process(file_path)
         if not chunks:
             logger.warning("No chunks produced for '%s'", file_path)
+            self._invalidate_retriever()
             return {"source_id": source_id, "chunk_count": 0}
 
         count = self._vectorstore_manager.add_documents(chunks, source_id)
+        self._invalidate_retriever()
         logger.info("Ingested %d chunk(s) for '%s'", count, file_path)
         return {"source_id": source_id, "chunk_count": count}
+
+    # ── document management ───────────────────────────────────────────────
+
+    def list_documents(self) -> list[dict]:
+        """Return a summary of every indexed document.
+
+        See :meth:`VectorStoreManager.list_documents` for the dict keys.
+        """
+        return self._vectorstore_manager.list_documents()
+
+    def delete_document(self, source_id: str) -> bool:
+        """Remove all chunks of *source_id* from the index.
+
+        Returns:
+            ``True`` if the document existed and was deleted.
+        """
+        deleted = self._vectorstore_manager.delete_document(source_id)
+        if deleted:
+            self._invalidate_retriever()
+        return deleted
 
     # ── question answering ────────────────────────────────────────────────
 
@@ -137,42 +179,18 @@ class RAGChain:
             - ``answer`` – the generated answer string.
             - ``sources`` – a list of source dicts, each containing
               ``document``, ``page`` (int or ``None``), and ``content``.
+
+        Raises:
+            Exception: Whatever the retriever or LLM raises (for example a
+                connection error when Ollama is down).  Errors are not
+                swallowed so callers can report them properly.
         """
-        if chat_history is None:
-            chat_history = []
+        chat_history = chat_history or []
+        qa_chain = self._build_chain(chat_history)
+        result = qa_chain.invoke({"input": question, "chat_history": chat_history})
 
-        # Build the retriever (respects hybrid / reranking flags).
-        base_retriever = self._retriever_factory.get_retriever()
-
-        # Wrap with history-aware reformulation when there is history.
-        if chat_history:
-            retriever = self._build_history_aware_retriever(base_retriever)
-        else:
-            retriever = base_retriever
-
-        # Build the answer-generation chain.
-        qa_chain = self._build_qa_chain(retriever)
-
-        # Invoke the chain.
-        try:
-            result = qa_chain.invoke(
-                {"input": question, "chat_history": chat_history},
-            )
-        except Exception:
-            logger.exception("Error during RAG chain invocation")
-            return {
-                "answer": (
-                    "I'm sorry, I encountered an error while processing "
-                    "your question. Please try again."
-                ),
-                "sources": [],
-            }
-
-        # Extract answer and sources.
         answer: str = result.get("answer", "")
-        context_docs: list[Document] = result.get("context", [])
-        sources = self._extract_sources(context_docs)
-
+        sources = self._extract_sources(result.get("context", []))
         logger.info(
             "Answered question with %d source(s): %.80s…",
             len(sources),
@@ -180,7 +198,51 @@ class RAGChain:
         )
         return {"answer": answer, "sources": sources}
 
+    def stream(
+        self,
+        question: str,
+        chat_history: list[HumanMessage | AIMessage] | None = None,
+    ) -> Iterator[dict]:
+        """Like :meth:`ask`, but yield the answer token by token.
+
+        Yields event dicts in this order:
+
+        - one ``{"type": "sources", "sources": [...]}`` once retrieval is done
+        - many ``{"type": "token", "content": "..."}`` as the LLM generates
+        """
+        chat_history = chat_history or []
+        qa_chain = self._build_chain(chat_history)
+
+        for chunk in qa_chain.stream({"input": question, "chat_history": chat_history}):
+            if "context" in chunk:
+                yield {"type": "sources", "sources": self._extract_sources(chunk["context"])}
+            if chunk.get("answer"):
+                yield {"type": "token", "content": chunk["answer"]}
+
     # ── chain builders ────────────────────────────────────────────────────
+
+    def _get_retriever(self):
+        """Return the cached retriever, building it if needed."""
+        with self._retriever_lock:
+            if self._retriever is None:
+                self._retriever = self._retriever_factory.get_retriever()
+            return self._retriever
+
+    def _invalidate_retriever(self) -> None:
+        """Force the retriever to be rebuilt on the next question."""
+        with self._retriever_lock:
+            self._retriever = None
+
+    def _build_chain(self, chat_history: list):
+        """Build the retrieval → generation chain for one question.
+
+        Adds the follow-up reformulation step only when there is history,
+        which saves an LLM call on the first question of a conversation.
+        """
+        retriever = self._get_retriever()
+        if chat_history:
+            retriever = self._build_history_aware_retriever(retriever)
+        return self._build_qa_chain(retriever)
 
     def _build_history_aware_retriever(self, base_retriever):
         """Wrap *base_retriever* so it reformulates follow-up questions.

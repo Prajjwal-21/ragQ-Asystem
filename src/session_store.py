@@ -5,11 +5,10 @@ Replaces the in-memory ``_sessions`` dict in ``api/routes.py`` with a
 durable store that survives API restarts.
 """
 
-import json
 import logging
 import sqlite3
-from pathlib import Path
 from contextlib import contextmanager
+from pathlib import Path
 
 from langchain_core.messages import AIMessage, HumanMessage
 
@@ -18,12 +17,12 @@ logger = logging.getLogger(__name__)
 
 class SQLiteSessionStore:
     """Persistent session store using SQLite.
-    
+
     Stores conversation history as serialized JSON messages in a
     local SQLite database. Thread-safe via per-call connections.
-    
+
     Example::
-    
+
         store = SQLiteSessionStore("./data/sessions.db")
         history = store.get_history("session-123")
         store.append("session-123", HumanMessage(content="Hello"))
@@ -31,7 +30,7 @@ class SQLiteSessionStore:
 
     def __init__(self, db_path: str = "./data/sessions.db") -> None:
         """Initialize the session store.
-        
+
         Args:
             db_path: Path to the SQLite database file.
                      Parent directories are created automatically.
@@ -68,14 +67,12 @@ class SQLiteSessionStore:
         finally:
             conn.close()
 
-    def get_history(
-        self, session_id: str
-    ) -> list[HumanMessage | AIMessage]:
+    def get_history(self, session_id: str) -> list[HumanMessage | AIMessage]:
         """Retrieve the full conversation history for a session.
-        
+
         Args:
             session_id: Unique session identifier.
-        
+
         Returns:
             Ordered list of HumanMessage and AIMessage objects.
         """
@@ -98,7 +95,7 @@ class SQLiteSessionStore:
         message: HumanMessage | AIMessage,
     ) -> None:
         """Append a message to a session's history.
-        
+
         Args:
             session_id: Unique session identifier.
             message: A HumanMessage or AIMessage to persist.
@@ -113,10 +110,10 @@ class SQLiteSessionStore:
 
     def delete_session(self, session_id: str) -> bool:
         """Delete all messages for a session.
-        
+
         Args:
             session_id: Session to delete.
-        
+
         Returns:
             True if messages were deleted, False if session didn't exist.
         """
@@ -133,12 +130,10 @@ class SQLiteSessionStore:
 
     def list_sessions(self) -> list[str]:
         """Return all unique session IDs.
-        
+
         Returns:
             List of session ID strings.
         """
         with self._connect() as conn:
-            cursor = conn.execute(
-                "SELECT DISTINCT session_id FROM messages ORDER BY session_id"
-            )
+            cursor = conn.execute("SELECT DISTINCT session_id FROM messages ORDER BY session_id")
             return [row[0] for row in cursor.fetchall()]

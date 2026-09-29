@@ -1,21 +1,20 @@
 """Dependency injection helpers for the FastAPI application.
 
-Provides a lazily-initialised RAGChain singleton so that the expensive
-initialisation (loading models, connecting to the vector store) happens
-only once during the application lifespan.
+Provides lazily-initialised singletons for the RAG chain and the session
+store so that expensive setup happens once per process.  Tests replace
+them through ``app.dependency_overrides``.
 """
 
+from src.config import get_settings
 from src.rag_chain import RAGChain
+from src.session_store import SQLiteSessionStore
 
 _rag_chain: RAGChain | None = None
+_session_store: SQLiteSessionStore | None = None
 
 
 def get_rag_chain() -> RAGChain:
-    """Return the existing RAGChain singleton.
-
-    Raises:
-        RuntimeError: If called before ``initialize_rag_chain``.
-    """
+    """Return the RAGChain singleton, creating it on first use."""
     global _rag_chain
     if _rag_chain is None:
         _rag_chain = RAGChain()
@@ -30,3 +29,11 @@ def initialize_rag_chain() -> RAGChain:
     global _rag_chain
     _rag_chain = RAGChain()
     return _rag_chain
+
+
+def get_session_store() -> SQLiteSessionStore:
+    """Return the session store singleton, creating it on first use."""
+    global _session_store
+    if _session_store is None:
+        _session_store = SQLiteSessionStore(get_settings().session_db_path)
+    return _session_store

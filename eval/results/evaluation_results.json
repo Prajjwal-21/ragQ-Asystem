@@ -1,0 +1,1337 @@
+{
+  "timestamp": "2026-09-29 23:21:30",
+  "judge_model": "llama3.2",
+  "settings": {
+    "common": {
+      "CHUNK_SIZE": "300",
+      "CHUNK_OVERLAP": "50",
+      "LLM_TEMPERATURE": "0",
+      "CHROMA_PERSIST_DIR": "./chroma_db_eval"
+    },
+    "strategies": {
+      "Basic": {
+        "ENABLE_HYBRID_SEARCH": "false",
+        "ENABLE_RERANKING": "false",
+        "RETRIEVER_K": "4"
+      },
+      "Hybrid": {
+        "ENABLE_HYBRID_SEARCH": "true",
+        "ENABLE_RERANKING": "false",
+        "RETRIEVER_K": "4"
+      },
+      "Re-ranked": {
+        "ENABLE_HYBRID_SEARCH": "false",
+        "ENABLE_RERANKING": "true",
+        "RETRIEVER_K": "8",
+        "RERANKER_TOP_N": "4"
+      }
+    }
+  },
+  "strategies": [
+    {
+      "strategy": "Basic",
+      "metrics": {
+        "faithfulness": 0.8365,
+        "answer_correctness": 0.7178,
+        "context_precision": 0.4125,
+        "context_recall": 0.7941,
+        "false_refusal_rate": 0.0588,
+        "correct_refusal_rate": 1,
+        "median_latency_s": 1.84,
+        "errors": 0
+      },
+      "results": [
+        {
+          "question": "What is machine learning?",
+          "ground_truth": "Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. Machine learning algorithms detect patterns in data and use those patterns to make predictions or decisions.",
+          "answer": "Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. Instead of following rigid, hand-coded rules, machine learning algorithms detect patterns in data and use those patterns to make predictions or take actions.",
+          "contexts": [
+            "Introduction to Machine Learning",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 3.277,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.75,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are the three primary paradigms of machine learning?",
+          "ground_truth": "The three primary paradigms are supervised learning, unsupervised learning, and reinforcement learning.",
+          "answer": "The three primary paradigms of machine learning are:\n\n1. Supervised learning\n2. Unsupervised learning\n3. Reinforcement learning",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Introduction to Machine Learning",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 1.43,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.5,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 0,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is supervised learning?",
+          "ground_truth": "Supervised learning involves training a model on labeled examples. The model learns a mapping from input features to the correct output label and can then classify new, unseen data.",
+          "answer": "Supervised learning is a type of machine learning where a model is trained on labeled examples. This means that the data is already tagged or labeled with the correct output, such as \"spam\" or \"not spam\" for emails. The model learns a mapping from input features to the correct output label, allowing it to classify new, unseen examples.",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 2.353,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.75,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is an example of a supervised learning task?",
+          "ground_truth": "An example is classifying emails as spam or not spam using a dataset of emails marked with those labels.",
+          "answer": "An example of a supervised learning task is classifying emails as \"spam\" or \"not spam\". In this case, the model is trained on a labeled dataset of emails, where each email is marked as either \"spam\" or \"not spam\". The model learns a mapping from input features (e.g. the text of the email) to the correct output label (e.g. \"spam\" or \"not spam\"), and can then classify new, unseen emails as \"spam\" or \"not spam\".",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for"
+          ],
+          "latency_s": 3.192,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 0.75,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Name four common supervised learning algorithms.",
+          "ground_truth": "Common supervised algorithms include linear regression, decision trees, support vector machines, and neural networks.",
+          "answer": "Four common supervised learning algorithms are:\n\n1. Linear regression\n2. Decision trees\n3. Support vector machines\n4. Neural networks",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 1.41,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.8,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is unsupervised learning?",
+          "ground_truth": "Unsupervised learning works with unlabeled data. The goal is to discover hidden structure, such as clusters of similar customers or latent topics in a collection of documents.",
+          "answer": "Unsupervised learning is a type of machine learning where the algorithm works with unlabeled data. The goal of unsupervised learning is to discover hidden structure or patterns in the data, such as clusters of similar customers, without any prior knowledge of the correct output labels.",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 2.468,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Name two widely used unsupervised learning techniques.",
+          "ground_truth": "K-means clustering and principal component analysis (PCA) are widely used unsupervised techniques.",
+          "answer": "Two widely used unsupervised learning techniques are:\n\n1. K-means clustering\n2. Principal Component Analysis (PCA)",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or"
+          ],
+          "latency_s": 1.245,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is reinforcement learning?",
+          "ground_truth": "Reinforcement learning is a paradigm in which an agent learns by interacting with an environment, receiving rewards for desirable actions and penalties for undesirable ones.",
+          "answer": "Reinforcement learning is a type of machine learning where an agent learns by interacting with an environment, receiving rewards or penalties for its actions, and adjusting its behavior accordingly.",
+          "contexts": [
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or"
+          ],
+          "latency_s": 1.901,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.75,
+            "answer_correctness": 0.75,
+            "context_precision": 0.25,
+            "context_recall": 0.75,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are some achievements of reinforcement learning?",
+          "ground_truth": "Reinforcement learning has achieved remarkable results in game playing (e.g., AlphaGo) and robotics.",
+          "answer": "Reinforcement learning has achieved remarkable results in game playing, such as beating AlphaGo in Go, and in robotics.",
+          "contexts": [
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on"
+          ],
+          "latency_s": 1.172,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.5,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is deep learning?",
+          "ground_truth": "Deep learning is a subfield of machine learning that uses artificial neural networks with many layers. These deep networks can automatically learn hierarchical representations of data.",
+          "answer": "Deep learning is a subfield of machine learning that uses artificial neural networks with many layers, hence the term \"deep.\" These deep networks can automatically learn hierarchical representations of data, which makes them especially powerful for tasks involving images, speech, and text.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 2.407,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What types of tasks is deep learning especially powerful for?",
+          "ground_truth": "Deep learning is especially powerful for tasks involving images, audio, and text.",
+          "answer": "Deep learning is especially powerful for tasks involving images, audio, and text.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more"
+          ],
+          "latency_s": 1.24,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.6667,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.75,
+            "context_recall": 0.6667,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are CNNs used for?",
+          "ground_truth": "Convolutional neural networks (CNNs) excel at image classification and object detection.",
+          "answer": "Convolutional neural networks (CNNs) excel at image classification and object detection.",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for"
+          ],
+          "latency_s": 1.454,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.5,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are the backbone architectures of modern natural language processing?",
+          "ground_truth": "Recurrent neural networks (RNNs) and transformers are the backbone of modern natural language processing.",
+          "answer": "According to the context, the backbone architectures of modern natural language processing are:\n\n1. Recurrent Neural Networks (RNNs)\n2. Transformers",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers"
+          ],
+          "latency_s": 1.53,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.5,
+            "answer_correctness": 0,
+            "context_precision": 0.5,
+            "context_recall": 0.5,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What open-source frameworks have driven the growth of machine learning?",
+          "ground_truth": "The growth of machine learning has been driven by open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn.",
+          "answer": "The open-source software frameworks that have driven the growth of machine learning are:\n\n1. TensorFlow\n2. PyTorch\n3. scikit-learn",
+          "contexts": [
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Introduction to Machine Learning",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 1.537,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.25,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Why might RAG be preferred over using a standalone LLM?",
+          "ground_truth": "RAG combines the generative power of LLMs with an external knowledge base, enabling more accurate and grounded answers by retrieving relevant documents before generating a response. This reduces hallucination and knowledge cutoff issues.",
+          "answer": "I don't know. The context doesn't provide information on why RAG might be preferred over using a standalone LLM.",
+          "contexts": [
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for"
+          ],
+          "latency_s": 1.568,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 0.0,
+            "context_precision": 0.25,
+            "context_recall": 0.5,
+            "abstained": true,
+            "answerable": true
+          }
+        },
+        {
+          "question": "How does deep learning differ from traditional machine learning?",
+          "ground_truth": "Deep learning uses artificial neural networks with many layers to automatically learn hierarchical representations of data, whereas traditional machine learning relies on manually engineered features or simpler models like decision trees and SVMs.",
+          "answer": "Deep learning differs from traditional machine learning in that it uses artificial neural networks with many layers, which enables the model to automatically learn hierarchical representations of data. This allows deep learning models to be especially powerful for tasks involving images, speech, and other complex data types.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 1.833,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.6667,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.5,
+            "context_recall": 0.3333,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What factors have driven the rapid growth of machine learning?",
+          "ground_truth": "The field has grown rapidly driven by the availability of large datasets, powerful computing hardware, and open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn.",
+          "answer": "The rapid growth of machine learning has been driven by several factors, including:\n\n1. Availability of large datasets: The increasing amount of available data has enabled machine learning algorithms to learn from it and improve their performance.\n2. Powerful computing hardware: Advances in computing power and hardware have enabled faster processing and analysis of large datasets, making it possible to train complex machine learning models.\n3. Open-source software frameworks: The development of open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn has made it easier for researchers and developers to build and deploy machine learning models.",
+          "contexts": [
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Introduction to Machine Learning",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 3.662,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.8571,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is the latest version of GPT?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the latest version of GPT. The provided context only mentions GPT as an example of a large language model, but it does not provide information on the latest version or updates to the model.",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 1.996,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        },
+        {
+          "question": "How many parameters does LLaMA have?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the specific number of parameters for LLaMA. The context only mentions that LLaMA is a large language model, but it doesn't provide information on its parameter count.",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 1.868,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        },
+        {
+          "question": "What is the accuracy of AlphaGo against human players?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the specific accuracy of AlphaGo against human players. While AlphaGo did achieve remarkable results in game playing, I don't have enough information to provide a precise accuracy figure.",
+          "contexts": [
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on"
+          ],
+          "latency_s": 1.848,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "Hybrid",
+      "metrics": {
+        "faithfulness": 0.806,
+        "answer_correctness": 0.7303,
+        "context_precision": 0.4125,
+        "context_recall": 0.7892,
+        "false_refusal_rate": 0.0588,
+        "correct_refusal_rate": 1,
+        "median_latency_s": 2.59,
+        "errors": 0
+      },
+      "results": [
+        {
+          "question": "What is machine learning?",
+          "ground_truth": "Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. Machine learning algorithms detect patterns in data and use those patterns to make predictions or decisions.",
+          "answer": "Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. Instead of following rigid, hand-coded rules, machine learning algorithms detect patterns in data and use those patterns to make predictions or take actions.",
+          "contexts": [
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 3.819,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.75,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are the three primary paradigms of machine learning?",
+          "ground_truth": "The three primary paradigms are supervised learning, unsupervised learning, and reinforcement learning.",
+          "answer": "The three primary paradigms of machine learning are:\n\n1. Supervised learning\n2. Unsupervised learning\n3. Reinforcement learning",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 2.16,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.5,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 0,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is supervised learning?",
+          "ground_truth": "Supervised learning involves training a model on labeled examples. The model learns a mapping from input features to the correct output label and can then classify new, unseen data.",
+          "answer": "Supervised learning is a type of machine learning where a model is trained on labeled examples, meaning the data is already classified or labeled with the correct output. The goal is to learn a mapping from input features to the correct output label, so the model can make predictions on new, unseen data.",
+          "contexts": [
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 3.524,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.8,
+            "answer_correctness": 1,
+            "context_precision": 0.75,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is an example of a supervised learning task?",
+          "ground_truth": "An example is classifying emails as spam or not spam using a dataset of emails marked with those labels.",
+          "answer": "An example of a supervised learning task is classifying new, unseen emails as \"spam\" or \"not spam\". In this case, the model is trained on a labeled dataset of existing emails, where each email is marked as either \"spam\" or \"not spam\". The model learns a mapping from input features (e.g. the content of the email) to the correct output label (spam or not spam), and can then use this learned mapping to classify new, unseen emails.",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 5.246,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Name four common supervised learning algorithms.",
+          "ground_truth": "Common supervised algorithms include linear regression, decision trees, support vector machines, and neural networks.",
+          "answer": "Four common supervised learning algorithms are:\n\n1. Linear Regression\n2. Decision Trees\n3. Support Vector Machines (SVMs)\n4. Neural Networks",
+          "contexts": [
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 1.908,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.25,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is unsupervised learning?",
+          "ground_truth": "Unsupervised learning works with unlabeled data. The goal is to discover hidden structure, such as clusters of similar customers or latent topics in a collection of documents.",
+          "answer": "Unsupervised learning is a type of machine learning where the algorithm works with unlabeled data. The goal of unsupervised learning is to discover hidden structure or patterns in the data, such as clusters of similar customers, without any prior knowledge of the correct output labels.",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 3.562,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Name two widely used unsupervised learning techniques.",
+          "ground_truth": "K-means clustering and principal component analysis (PCA) are widely used unsupervised techniques.",
+          "answer": "Two widely used unsupervised learning techniques are:\n\n1. K-means clustering\n2. Principal Component Analysis (PCA)",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers"
+          ],
+          "latency_s": 2.211,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is reinforcement learning?",
+          "ground_truth": "Reinforcement learning is a paradigm in which an agent learns by interacting with an environment, receiving rewards for desirable actions and penalties for undesirable ones.",
+          "answer": "Reinforcement learning is a third paradigm in machine learning in which an agent learns by interacting with an environment, receiving rewards for desirable actions and penalties for undesirable ones.",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 2.163,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are some achievements of reinforcement learning?",
+          "ground_truth": "Reinforcement learning has achieved remarkable results in game playing (e.g., AlphaGo) and robotics.",
+          "answer": "Reinforcement learning has achieved remarkable results in several areas, including:\n\n1. Game playing: Reinforcement learning has been used to train agents to play complex games such as Go, Poker, and video games, with notable successes in games like AlphaGo.\n2. Robotics: Reinforcement learning has been used to train robots to perform tasks such as grasping, manipulation, and locomotion, with applications in industries like manufacturing and logistics.\n3. Autonomous vehicles: Reinforcement learning has been used to train agents to control autonomous vehicles, enabling them to navigate complex environments and make decisions in real-time.\n4. Healthcare: Reinforcement learning has been used to optimize treatment strategies for diseases such as diabetes and cancer, and to personalize treatment plans for individual patients.\n5. Finance: Reinforcement learning has been used to optimize investment strategies and to predict stock prices.\n\nThese achievements demonstrate the power and versatility of reinforcement learning, and its potential to solve complex problems in a wide range of fields.",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics."
+          ],
+          "latency_s": 10.42,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.4286,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is deep learning?",
+          "ground_truth": "Deep learning is a subfield of machine learning that uses artificial neural networks with many layers. These deep networks can automatically learn hierarchical representations of data.",
+          "answer": "Deep learning is a subfield of machine learning that uses artificial neural networks with many layers, hence the term \"deep.\" These deep networks can automatically learn hierarchical representations of data, which makes them especially powerful for tasks involving images, speech, and text.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 3.285,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What types of tasks is deep learning especially powerful for?",
+          "ground_truth": "Deep learning is especially powerful for tasks involving images, audio, and text.",
+          "answer": "Deep learning is especially powerful for tasks involving images, such as image classification and object detection.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more"
+          ],
+          "latency_s": 1.457,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.75,
+            "context_recall": 0.3333,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are CNNs used for?",
+          "ground_truth": "Convolutional neural networks (CNNs) excel at image classification and object detection.",
+          "answer": "Convolutional neural networks (CNNs) excel at image classification and object detection.",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or"
+          ],
+          "latency_s": 2.324,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.5,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are the backbone architectures of modern natural language processing?",
+          "ground_truth": "Recurrent neural networks (RNNs) and transformers are the backbone of modern natural language processing.",
+          "answer": "According to the context, the backbone architectures of modern natural language processing are:\n\n1. Recurrent Neural Networks (RNNs)\n2. Transformers",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers"
+          ],
+          "latency_s": 2.377,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.5,
+            "answer_correctness": 0,
+            "context_precision": 0.5,
+            "context_recall": 0.5,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What open-source frameworks have driven the growth of machine learning?",
+          "ground_truth": "The growth of machine learning has been driven by open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn.",
+          "answer": "The open-source software frameworks that have driven the growth of machine learning are:\n\n1. TensorFlow\n2. PyTorch\n3. scikit-learn",
+          "contexts": [
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 2.238,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.75,
+            "answer_correctness": 0.25,
+            "context_precision": 0.5,
+            "context_recall": 0.75,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Why might RAG be preferred over using a standalone LLM?",
+          "ground_truth": "RAG combines the generative power of LLMs with an external knowledge base, enabling more accurate and grounded answers by retrieving relevant documents before generating a response. This reduces hallucination and knowledge cutoff issues.",
+          "answer": "I don't know the specific reasons why RAG might be preferred over using a standalone LLM. The context only mentions that RAG combines the generative power of LLMs with an external knowledge base, but it doesn't provide information on the advantages of RAG over standalone LLMs.",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on"
+          ],
+          "latency_s": 3.494,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 0.0,
+            "context_precision": 0.25,
+            "context_recall": 0.5,
+            "abstained": true,
+            "answerable": true
+          }
+        },
+        {
+          "question": "How does deep learning differ from traditional machine learning?",
+          "ground_truth": "Deep learning uses artificial neural networks with many layers to automatically learn hierarchical representations of data, whereas traditional machine learning relies on manually engineered features or simpler models like decision trees and SVMs.",
+          "answer": "Deep learning differs from traditional machine learning in that it uses artificial neural networks with many layers, which enables the model to automatically learn hierarchical representations of data. This allows deep learning models to be especially powerful for tasks involving images, speech, and other complex data types.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 2.618,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.6667,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.5,
+            "context_recall": 0.3333,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What factors have driven the rapid growth of machine learning?",
+          "ground_truth": "The field has grown rapidly driven by the availability of large datasets, powerful computing hardware, and open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn.",
+          "answer": "The rapid growth of machine learning has been driven by several factors, including:\n\n1. Availability of large datasets\n2. Powerful computing hardware\n3. Open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn.",
+          "contexts": [
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 2.213,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.8571,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is the latest version of GPT?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the latest version of GPT. The provided context only mentions GPT and LLaMA as examples of large language models, but it does not provide information on the latest version of GPT.",
+          "contexts": [
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 2.97,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        },
+        {
+          "question": "How many parameters does LLaMA have?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the specific number of parameters for LLaMA. The context only mentions that LLaMA is a large language model, but it doesn't provide information on its parameter count.",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 2.588,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        },
+        {
+          "question": "What is the accuracy of AlphaGo against human players?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the accuracy of AlphaGo against human players. The context only mentions that AlphaGo achieved \"remarkable results\" in game playing, but it doesn't provide specific information on its accuracy against human players.",
+          "contexts": [
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on"
+          ],
+          "latency_s": 2.586,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        }
+      ]
+    },
+    {
+      "strategy": "Re-ranked",
+      "metrics": {
+        "faithfulness": 0.8646,
+        "answer_correctness": 0.7303,
+        "context_precision": 0.3625,
+        "context_recall": 0.7745,
+        "false_refusal_rate": 0.0588,
+        "correct_refusal_rate": 1,
+        "median_latency_s": 3.16,
+        "errors": 0
+      },
+      "results": [
+        {
+          "question": "What is machine learning?",
+          "ground_truth": "Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. Machine learning algorithms detect patterns in data and use those patterns to make predictions or decisions.",
+          "answer": "Machine learning is a branch of artificial intelligence that enables computers to learn from data without being explicitly programmed. Instead of following rigid, hand-coded rules, machine learning algorithms detect patterns in data and use those patterns to make predictions or take actions.",
+          "contexts": [
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 13.969,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.75,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are the three primary paradigms of machine learning?",
+          "ground_truth": "The three primary paradigms are supervised learning, unsupervised learning, and reinforcement learning.",
+          "answer": "The three primary paradigms of machine learning are:\n\n1. Supervised learning\n2. Unsupervised learning (which includes techniques like K-means clustering and principal component analysis (PCA))\n3. Reinforcement learning",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 3.875,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.8333,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 0,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is supervised learning?",
+          "ground_truth": "Supervised learning involves training a model on labeled examples. The model learns a mapping from input features to the correct output label and can then classify new, unseen data.",
+          "answer": "Supervised learning is a paradigm in machine learning where a model is trained on labeled examples. This means that the model is given a dataset of input features and corresponding output labels, and it learns a mapping from the input features to the correct output label. The goal of supervised learning is to enable the model to classify new, unseen input features into the correct output label.",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for"
+          ],
+          "latency_s": 6.285,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is an example of a supervised learning task?",
+          "ground_truth": "An example is classifying emails as spam or not spam using a dataset of emails marked with those labels.",
+          "answer": "An example of a supervised learning task is classifying emails as \"spam\" or \"not spam\". In this case, the model is trained on a labeled dataset of emails, where each email is marked as either \"spam\" or \"not spam\". The model learns a mapping from input features (e.g. the text of the email) to the correct output label (spam or not spam), and can then classify new, unseen emails as spam or not spam.",
+          "contexts": [
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or"
+          ],
+          "latency_s": 6.401,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Name four common supervised learning algorithms.",
+          "ground_truth": "Common supervised algorithms include linear regression, decision trees, support vector machines, and neural networks.",
+          "answer": "Four common supervised learning algorithms are:\n\n1. Linear Regression\n2. Decision Trees\n3. Support Vector Machines (SVMs)\n4. Neural Networks",
+          "contexts": [
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 2.994,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.5,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is unsupervised learning?",
+          "ground_truth": "Unsupervised learning works with unlabeled data. The goal is to discover hidden structure, such as clusters of similar customers or latent topics in a collection of documents.",
+          "answer": "Unsupervised learning is a type of machine learning where the algorithm works with unlabeled data. The goal of unsupervised learning is to discover hidden structure or patterns in the data, such as clusters of similar customers or latent topics in a collection of documents.",
+          "contexts": [
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 4.248,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Name two widely used unsupervised learning techniques.",
+          "ground_truth": "K-means clustering and principal component analysis (PCA) are widely used unsupervised techniques.",
+          "answer": "Two widely used unsupervised learning techniques are:\n\n1. K-means clustering\n2. Principal Component Analysis (PCA)",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 3.229,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is reinforcement learning?",
+          "ground_truth": "Reinforcement learning is a paradigm in which an agent learns by interacting with an environment, receiving rewards for desirable actions and penalties for undesirable ones.",
+          "answer": "Reinforcement learning is a third paradigm in machine learning in which an agent learns by interacting with an environment, receiving rewards for desirable actions and penalties for undesirable ones.",
+          "contexts": [
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 2.762,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are some achievements of reinforcement learning?",
+          "ground_truth": "Reinforcement learning has achieved remarkable results in game playing (e.g., AlphaGo) and robotics.",
+          "answer": "Reinforcement learning has achieved remarkable results in game playing, such as beating the world champion in Go with AlphaGo, and in robotics.",
+          "contexts": [
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or"
+          ],
+          "latency_s": 2.644,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.3333,
+            "answer_correctness": 1,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is deep learning?",
+          "ground_truth": "Deep learning is a subfield of machine learning that uses artificial neural networks with many layers. These deep networks can automatically learn hierarchical representations of data.",
+          "answer": "Deep learning is a subfield of machine learning that uses artificial neural networks with many layers to automatically learn hierarchical representations of data. This makes them especially powerful for tasks involving images, among other applications.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 3.081,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 1,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What types of tasks is deep learning especially powerful for?",
+          "ground_truth": "Deep learning is especially powerful for tasks involving images, audio, and text.",
+          "answer": "Deep learning is especially powerful for tasks involving images, such as automatically learning hierarchical representations of data.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 1.658,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.5,
+            "context_recall": 0.3333,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are CNNs used for?",
+          "ground_truth": "Convolutional neural networks (CNNs) excel at image classification and object detection.",
+          "answer": "Convolutional neural networks (CNNs) excel at image classification and object detection.",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "or latent topics in a collection of documents. K-means clustering and principal component\nanalysis (PCA) are widely used unsupervised techniques. Reinforcement learning is a third\nparadigm in which an agent learns by interacting with an environment, receiving rewards for",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 2.196,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.5,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What are the backbone architectures of modern natural language processing?",
+          "ground_truth": "Recurrent neural networks (RNNs) and transformers are the backbone of modern natural language processing.",
+          "answer": "According to the context, the backbone architectures of modern natural language processing are:\n\n1. Recurrent Neural Networks (RNNs)\n2. Transformers",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,"
+          ],
+          "latency_s": 2.465,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.5,
+            "answer_correctness": 0,
+            "context_precision": 0.75,
+            "context_recall": 0,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What open-source frameworks have driven the growth of machine learning?",
+          "ground_truth": "The growth of machine learning has been driven by open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn.",
+          "answer": "The open-source software frameworks that have driven the growth of machine learning are:\n\n1. TensorFlow\n2. PyTorch\n3. scikit-learn",
+          "contexts": [
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 2.831,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.25,
+            "context_precision": 0.25,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "Why might RAG be preferred over using a standalone LLM?",
+          "ground_truth": "RAG combines the generative power of LLMs with an external knowledge base, enabling more accurate and grounded answers by retrieving relevant documents before generating a response. This reduces hallucination and knowledge cutoff issues.",
+          "answer": "I don't know. The context doesn't mention why RAG might be preferred over using a standalone LLM.",
+          "contexts": [
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics."
+          ],
+          "latency_s": 2.552,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 0.0,
+            "context_precision": 0.25,
+            "context_recall": 0.5,
+            "abstained": true,
+            "answerable": true
+          }
+        },
+        {
+          "question": "How does deep learning differ from traditional machine learning?",
+          "ground_truth": "Deep learning uses artificial neural networks with many layers to automatically learn hierarchical representations of data, whereas traditional machine learning relies on manually engineered features or simpler models like decision trees and SVMs.",
+          "answer": "Deep learning differs from traditional machine learning in that it uses artificial neural networks with many layers, which enables the model to automatically learn hierarchical representations of data. This allows deep learning models to be especially powerful for tasks involving images, speech, and other complex data types.",
+          "contexts": [
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify",
+            "Introduction to Machine Learning"
+          ],
+          "latency_s": 3.757,
+          "error": null,
+          "scores": {
+            "faithfulness": 0.6667,
+            "answer_correctness": 0.3333,
+            "context_precision": 0.5,
+            "context_recall": 0.3333,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What factors have driven the rapid growth of machine learning?",
+          "ground_truth": "The field has grown rapidly driven by the availability of large datasets, powerful computing hardware, and open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn.",
+          "answer": "The rapid growth of machine learning has been driven by several factors, including:\n\n1. Availability of large datasets: The increasing amount of available data has enabled machine learning algorithms to learn from it and improve their performance.\n2. Powerful computing hardware: Advances in computing power and hardware have enabled faster processing and analysis of large datasets, making it possible to train complex machine learning models.\n3. Open-source software frameworks: The development of open-source software frameworks such as TensorFlow, PyTorch, and scikit-learn has made it easier for researchers and developers to build and deploy machine learning models.",
+          "contexts": [
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "Introduction to Machine Learning",
+            "There are three primary paradigms in machine learning. Supervised learning involves training a\nmodel on labeled examples \u2014 for instance, a dataset of emails marked as \"spam\" or \"not spam.\"\nThe model learns a mapping from input features to the correct output label and can then classify"
+          ],
+          "latency_s": 8.864,
+          "error": null,
+          "scores": {
+            "faithfulness": 1,
+            "answer_correctness": 0.8571,
+            "context_precision": 0.5,
+            "context_recall": 1,
+            "abstained": false,
+            "answerable": true
+          }
+        },
+        {
+          "question": "What is the latest version of GPT?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the latest version of GPT. The context provided only mentions GPT as an example of a large language model, but it does not specify the current version or any updates.",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "decisions. The field has grown rapidly over the past decade, driven by the availability of\nlarge datasets, powerful computing hardware, and open-source software frameworks such as\nTensorFlow, PyTorch, and scikit-learn.",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more"
+          ],
+          "latency_s": 4.091,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        },
+        {
+          "question": "How many parameters does LLaMA have?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the answer to that question. The provided context doesn't mention the number of parameters for LLaMA.",
+          "contexts": [
+            "audio, and text. Convolutional neural networks (CNNs) excel at image classification and object\ndetection, while recurrent neural networks (RNNs) and transformers are the backbone of modern\nnatural language processing. Large language models (LLMs) such as GPT and LLaMA are trained on",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "Deep learning, a subfield of machine learning, uses artificial neural networks with many\nlayers \u2014 hence the term \"deep.\" These deep networks can automatically learn hierarchical\nrepresentations of data, which makes them especially powerful for tasks involving images,",
+            "new, unseen emails. Common supervised algorithms include linear regression, decision trees,\nsupport vector machines, and neural networks. Unsupervised learning, by contrast, works with\nunlabeled data. The goal is to discover hidden structure, such as clusters of similar customers"
+          ],
+          "latency_s": 2.652,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        },
+        {
+          "question": "What is the accuracy of AlphaGo against human players?",
+          "ground_truth": "The document does not contain information about this topic.",
+          "answer": "I don't know the specific accuracy of AlphaGo against human players. While AlphaGo is a highly successful AI system that achieved a remarkable victory over a human world champion in Go, I don't have information on its overall accuracy against human players in other matches or tournaments.",
+          "contexts": [
+            "desirable actions and penalties for undesirable ones. Reinforcement learning has achieved\nremarkable results in game playing (e.g., AlphaGo) and robotics.",
+            "accurate and grounded answers by retrieving relevant documents before generating a response.",
+            "vast corpora of text and can generate human-like responses, summarize documents, translate\nlanguages, and answer questions. Retrieval-Augmented Generation (RAG) is an emerging technique\nthat combines the generative power of LLMs with an external knowledge base, enabling more",
+            "Machine learning is a branch of artificial intelligence that enables computers to learn from\ndata without being explicitly programmed. Instead of following rigid, hand-coded rules, machine\nlearning algorithms detect patterns in data and use those patterns to make predictions or"
+          ],
+          "latency_s": 4.386,
+          "error": null,
+          "scores": {
+            "faithfulness": null,
+            "answer_correctness": 1.0,
+            "context_precision": 0,
+            "context_recall": null,
+            "abstained": true,
+            "answerable": false
+          }
+        }
+      ]
+    }
+  ]
+}

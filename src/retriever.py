@@ -7,6 +7,7 @@ optional cross-encoder re-ranking.
 """
 
 import logging
+from functools import cached_property
 
 from langchain_classic.retrievers import (
     ContextualCompressionRetriever,
@@ -15,11 +16,32 @@ from langchain_classic.retrievers import (
 from langchain_classic.retrievers.document_compressors import CrossEncoderReranker
 from langchain_community.cross_encoders import HuggingFaceCrossEncoder
 from langchain_community.retrievers import BM25Retriever
+from langchain_core.callbacks import CallbackManagerForRetrieverRun
+from langchain_core.documents import Document
+from langchain_core.retrievers import BaseRetriever
 
 from src.config import get_settings
 from src.vectorstore import VectorStoreManager
 
 logger = logging.getLogger(__name__)
+
+
+class _TopKRetriever(BaseRetriever):
+    """Keep only the first *k* results of another retriever.
+
+    ``EnsembleRetriever`` returns the fused union of its retrievers' results
+    (up to k from each), so without this hybrid search would hand the LLM up
+    to twice the configured number of chunks.
+    """
+
+    retriever: BaseRetriever
+    k: int
+
+    def _get_relevant_documents(
+        self, query: str, *, run_manager: CallbackManagerForRetrieverRun
+    ) -> list[Document]:
+        docs = self.retriever.invoke(query, config={"callbacks": run_manager.get_child()})
+        return docs[: self.k]
 
 
 class RetrieverFactory:
@@ -42,9 +64,6 @@ class RetrieverFactory:
         retriever = factory.get_retriever()
     """
 
-    # Default cross-encoder model for re-ranking.
-    _RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
-
     def __init__(self, vectorstore_manager: VectorStoreManager) -> None:
         """Initialise the factory with a ``VectorStoreManager``.
 
@@ -54,6 +73,16 @@ class RetrieverFactory:
         """
         self._manager = vectorstore_manager
         self._settings = get_settings()
+
+    @cached_property
+    def _cross_encoder(self) -> HuggingFaceCrossEncoder:
+        """Load the re-ranking model on first use and keep it for reuse.
+
+        Loading a cross-encoder takes seconds, so it must not happen on
+        every question.
+        """
+        logger.info("Loading cross-encoder %s", self._settings.reranker_model)
+        return HuggingFaceCrossEncoder(model_name=self._settings.reranker_model)
 
     # ── individual retrievers ─────────────────────────────────────────────
 
@@ -82,18 +111,17 @@ class RetrieverFactory:
                ``retriever_k`` setting when ``None``.
 
         Returns:
-            An ``EnsembleRetriever``, or falls back to the basic
-            retriever when the vector store is empty (BM25 cannot be
-            initialised without documents).
+            The *k* best results of an ``EnsembleRetriever`` (fused with
+            weighted Reciprocal Rank Fusion), or the basic retriever when
+            the vector store is empty (BM25 cannot be initialised without
+            documents).
         """
         search_k = k if k is not None else self._settings.retriever_k
 
         # BM25 needs documents up-front.
         all_docs = self._manager.get_all_documents()
         if not all_docs:
-            logger.warning(
-                "Vector store is empty — falling back to basic retriever"
-            )
+            logger.warning("Vector store is empty — falling back to basic retriever")
             return self.get_basic_retriever(k=search_k)
 
         bm25_retriever = BM25Retriever.from_documents(
@@ -110,12 +138,12 @@ class RetrieverFactory:
             "Hybrid retriever created (BM25=0.4, vector=0.6, k=%d)",
             search_k,
         )
-        return ensemble
+        return _TopKRetriever(retriever=ensemble, k=search_k)
 
     def get_reranked_retriever(
         self,
         base_retriever,
-        top_n: int = 3,
+        top_n: int | None = None,
     ):
         """Wrap *base_retriever* with a cross-encoder re-ranker.
 
@@ -124,16 +152,15 @@ class RetrieverFactory:
 
         Args:
             base_retriever: Any LangChain retriever to wrap.
-            top_n: Number of documents to keep after re-ranking.
+            top_n: Number of documents to keep after re-ranking.  Falls
+                   back to the ``reranker_top_n`` setting when ``None``.
 
         Returns:
             A ``ContextualCompressionRetriever`` that re-ranks results.
         """
-        cross_encoder = HuggingFaceCrossEncoder(
-            model_name=self._RERANKER_MODEL,
-        )
+        top_n = top_n if top_n is not None else self._settings.reranker_top_n
         compressor = CrossEncoderReranker(
-            model=cross_encoder,
+            model=self._cross_encoder,
             top_n=top_n,
         )
         reranked = ContextualCompressionRetriever(
@@ -142,7 +169,7 @@ class RetrieverFactory:
         )
         logger.info(
             "Re-ranked retriever created (model=%s, top_n=%d)",
-            self._RERANKER_MODEL,
+            self._settings.reranker_model,
             top_n,
         )
         return reranked

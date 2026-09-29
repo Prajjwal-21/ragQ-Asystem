@@ -3,11 +3,16 @@ RAG Q&A System — Streamlit Frontend
 A modern chat interface for querying documents using RAG.
 """
 
-import streamlit as st
-import requests
-import uuid
-import os
+import contextlib
+import html
+import json
 import logging
+import os
+import uuid
+from pathlib import PurePath
+
+import requests
+import streamlit as st
 
 # ---------------------------------------------------------------------------
 # Configuration
@@ -59,6 +64,22 @@ section[data-testid="stSidebar"] .stMarkdown h3 {
 section[data-testid="stSidebar"] .stMarkdown p,
 section[data-testid="stSidebar"] .stMarkdown li {
     color: #c5c5d2;
+}
+
+/* ---- Sidebar buttons: match the dark sidebar so labels stay readable ---- */
+section[data-testid="stSidebar"] .stButton > button {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+}
+section[data-testid="stSidebar"] .stButton > button:hover:enabled {
+    background: rgba(255, 255, 255, 0.16);
+    border-color: #667eea;
+}
+section[data-testid="stSidebar"] .stButton > button p {
+    color: #f0f0ff;
+}
+section[data-testid="stSidebar"] .stButton > button:disabled p {
+    color: #6f6f8a;
 }
 
 /* ---- Document card ---- */
@@ -164,82 +185,114 @@ if "session_id" not in st.session_state:
 
 
 # ---------------------------------------------------------------------------
-# Helper: API health check
+# API helpers
 # ---------------------------------------------------------------------------
+def _error_detail(resp: requests.Response) -> str:
+    """Extract FastAPI's error ``detail`` from a failed response."""
+    try:
+        return resp.json().get("detail", resp.text)
+    except ValueError:
+        return resp.text or f"HTTP {resp.status_code}"
+
+
 def check_api_health() -> dict | None:
-    """Return the /health payload or None on failure."""
+    """Return the /health payload or None when the API is unreachable."""
     try:
         resp = requests.get(f"{API_URL}/health", timeout=5)
         resp.raise_for_status()
         return resp.json()
-    except Exception:
+    except requests.RequestException:
         return None
 
 
-# ---------------------------------------------------------------------------
-# Helper: Fetch documents
-# ---------------------------------------------------------------------------
 def fetch_documents() -> list[dict]:
     """Return list of indexed documents from the API."""
     try:
         resp = requests.get(f"{API_URL}/documents", timeout=5)
         resp.raise_for_status()
         return resp.json().get("documents", [])
-    except Exception:
+    except requests.RequestException:
         return []
 
 
-# ---------------------------------------------------------------------------
-# Helper: Delete document
-# ---------------------------------------------------------------------------
 def delete_document(doc_name: str) -> bool:
-    """Delete a document by name. Returns True on success."""
+    """Delete a document by its ID. Returns True on success."""
     try:
         resp = requests.delete(f"{API_URL}/documents/{doc_name}", timeout=10)
         resp.raise_for_status()
         return resp.json().get("success", False)
-    except Exception:
+    except requests.RequestException:
         return False
 
 
-# ---------------------------------------------------------------------------
-# Helper: Upload file
-# ---------------------------------------------------------------------------
-def upload_file(uploaded_file) -> dict | None:
-    """Upload a file to POST /upload. Returns JSON response or None."""
+def upload_file(uploaded_file) -> dict:
+    """Upload a file to POST /upload. Returns the JSON response or {"error": ...}."""
     try:
         files = {"file": (uploaded_file.name, uploaded_file.getvalue(), uploaded_file.type)}
-        resp = requests.post(f"{API_URL}/upload", files=files, timeout=60)
-        resp.raise_for_status()
-        return resp.json()
-    except requests.exceptions.HTTPError as exc:
-        try:
-            detail = exc.response.json().get("detail", str(exc))
-        except Exception:
-            detail = str(exc)
-        return {"error": detail}
-    except Exception as exc:
+        resp = requests.post(f"{API_URL}/upload", files=files, timeout=300)
+    except requests.RequestException as exc:
         return {"error": f"Connection error: {exc}"}
+    if not resp.ok:
+        return {"error": _error_detail(resp)}
+    return resp.json()
 
 
-# ---------------------------------------------------------------------------
-# Helper: Ask question
-# ---------------------------------------------------------------------------
-def ask_question(question: str) -> dict | None:
-    """Send a question to POST /ask. Returns JSON response or None."""
+def reset_session() -> None:
+    """Forget the conversation on the server and start a new one."""
+    # Best effort: a new session ID alone is enough to start fresh.
+    with contextlib.suppress(requests.RequestException):
+        requests.delete(f"{API_URL}/sessions/{st.session_state.session_id}", timeout=5)
+    st.session_state.session_id = str(uuid.uuid4())
+    st.session_state.messages = []
+
+
+def stream_answer(question: str, result: dict):
+    """Yield answer tokens from POST /ask/stream as they arrive.
+
+    Stores the cited sources in ``result["sources"]`` and any failure in
+    ``result["error"]``, since a generator can only yield the text itself.
+    """
+    payload = {"question": question, "session_id": st.session_state.session_id}
     try:
-        payload = {"question": question, "session_id": st.session_state.session_id}
-        resp = requests.post(f"{API_URL}/ask", json=payload, timeout=120)
-        resp.raise_for_status()
-        return resp.json()
-    except requests.exceptions.HTTPError as exc:
-        try:
-            detail = exc.response.json().get("detail", str(exc))
-        except Exception:
-            detail = str(exc)
-        return {"error": detail}
-    except Exception as exc:
-        return {"error": f"Connection error: {exc}"}
+        with requests.post(
+            f"{API_URL}/ask/stream", json=payload, stream=True, timeout=(5, 300)
+        ) as resp:
+            if not resp.ok:
+                result["error"] = _error_detail(resp)
+                return
+            # chunk_size=None hands over each token as soon as it is received.
+            for line in resp.iter_lines(chunk_size=None):
+                if not line:
+                    continue
+                event = json.loads(line)
+                if event["type"] == "sources":
+                    result["sources"] = event["sources"]
+                elif event["type"] == "token":
+                    yield event["content"]
+                elif event["type"] == "error":
+                    result["error"] = event["detail"]
+    except requests.RequestException as exc:
+        result["error"] = f"Connection error: {exc}"
+
+
+def render_sources(sources: list[dict]) -> None:
+    """Show the chunks an answer was generated from."""
+    if not sources:
+        return
+    with st.expander(f"📋 Sources ({len(sources)})", expanded=False):
+        for idx, src in enumerate(sources, 1):
+            doc_name = PurePath(src.get("document") or "Unknown").name
+            # PDF pages are stored 0-based; people count from 1.
+            page = src.get("page")
+            location = f" — page {page + 1}" if page is not None else ""
+            st.markdown(
+                f'<span class="source-badge">Source {idx}</span>',
+                unsafe_allow_html=True,
+            )
+            st.markdown(f"**📄 {doc_name}**{location}")
+            # Quote every line: a bare "> " only covers the first paragraph.
+            excerpt = src.get("content", "")[:300] + "…"
+            st.markdown("\n".join(f"> {line}" for line in excerpt.splitlines()))
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -264,19 +317,17 @@ with st.sidebar:
         label_visibility="collapsed",
     )
 
-    if st.button("⬆️ Upload", use_container_width=True, disabled=uploaded_file is None):
-        if uploaded_file is not None:
-            with st.spinner("Uploading & processing…"):
-                result = upload_file(uploaded_file)
-            if result and "error" not in result:
-                st.success(
-                    f"✅ **{uploaded_file.name}** uploaded — "
-                    f"{result.get('chunk_count', '?')} chunks indexed."
-                )
-            elif result:
-                st.error(f"❌ {result['error']}")
-            else:
-                st.error("❌ Upload failed — could not reach the API.")
+    upload_clicked = st.button("⬆️ Upload", use_container_width=True, disabled=uploaded_file is None)
+    if upload_clicked and uploaded_file is not None:
+        with st.spinner("Uploading & processing…"):
+            result = upload_file(uploaded_file)
+        if "error" in result:
+            st.error(f"❌ {result['error']}")
+        else:
+            st.success(
+                f"✅ **{uploaded_file.name}** uploaded — "
+                f"{result.get('chunk_count', '?')} chunks indexed."
+            )
 
     st.markdown('<hr class="sidebar-divider">', unsafe_allow_html=True)
 
@@ -288,9 +339,10 @@ with st.sidebar:
         for doc in documents:
             col1, col2 = st.columns([4, 1])
             with col1:
+                filename = html.escape(doc.get("filename", doc["name"]))
                 st.markdown(
                     f'<div class="doc-card">'
-                    f'<span class="doc-name">📄 {doc["name"]}</span><br>'
+                    f'<span class="doc-name">📄 {filename}</span><br>'
                     f'<span class="doc-meta">{doc.get("chunk_count", "?")} chunks</span>'
                     f"</div>",
                     unsafe_allow_html=True,
@@ -298,7 +350,6 @@ with st.sidebar:
             with col2:
                 if st.button("🗑️", key=f"del_{doc['name']}", help=f"Delete {doc['name']}"):
                     if delete_document(doc["name"]):
-                        st.success(f"Deleted **{doc['name']}**")
                         st.rerun()
                     else:
                         st.error("Delete failed")
@@ -307,12 +358,25 @@ with st.sidebar:
 
     st.markdown('<hr class="sidebar-divider">', unsafe_allow_html=True)
 
-    # ── Settings / Status ────────────────────────────────────────────────
-    st.markdown("### ⚙️ Settings")
+    # ── Conversation ─────────────────────────────────────────────────────
+    if st.button("🧹 New chat", use_container_width=True):
+        reset_session()
+        st.rerun()
+
+    st.markdown('<hr class="sidebar-divider">', unsafe_allow_html=True)
+
+    # ── Status ───────────────────────────────────────────────────────────
+    st.markdown("### ⚙️ Status")
     st.markdown(f"**API URL:** `{API_URL}`")
 
     health = check_api_health()
-    if health:
+    if health is None:
+        st.markdown(
+            '<span class="status-offline">● Disconnected</span>',
+            unsafe_allow_html=True,
+        )
+        st.caption("Could not reach the API. Is the server running?")
+    else:
         st.markdown(
             '<span class="status-online">● Connected</span>',
             unsafe_allow_html=True,
@@ -322,12 +386,11 @@ with st.sidebar:
             f"Embeddings: `{health.get('embedding_model', 'N/A')}` · "
             f"Docs: {health.get('document_count', 0)}"
         )
-    else:
-        st.markdown(
-            '<span class="status-offline">● Disconnected</span>',
-            unsafe_allow_html=True,
-        )
-        st.caption("Could not reach the API. Is the server running?")
+        if not health.get("ollama_reachable", True):
+            st.warning("The API cannot reach Ollama. Start it with `ollama serve`.")
+        elif health.get("missing_models"):
+            pulls = "\n".join(f"ollama pull {m}" for m in health["missing_models"])
+            st.warning(f"Missing Ollama models. Run:\n```\n{pulls}\n```")
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -335,7 +398,9 @@ with st.sidebar:
 # ═══════════════════════════════════════════════════════════════════════════
 st.markdown('<p class="main-title">📚 RAG Q&A System</p>', unsafe_allow_html=True)
 st.markdown(
-    '<p class="main-subtitle">Upload documents and ask questions — answers are grounded in your data</p>',
+    '<p class="main-subtitle">'
+    "Upload documents and ask questions — answers are grounded in your data"
+    "</p>",
     unsafe_allow_html=True,
 )
 
@@ -343,61 +408,25 @@ st.markdown(
 for msg in st.session_state.messages:
     with st.chat_message(msg["role"]):
         st.markdown(msg["content"])
-        if msg.get("sources"):
-            with st.expander("📋 Sources", expanded=False):
-                for idx, src in enumerate(msg["sources"], 1):
-                    doc_name = src.get("document", "Unknown")
-                    page = src.get("page", "N/A")
-                    content_preview = src.get("content", "")[:200]
-                    st.markdown(
-                        f'<span class="source-badge">Source {idx}</span>',
-                        unsafe_allow_html=True,
-                    )
-                    st.markdown(f"**📄 {doc_name}** — Page {page}")
-                    st.markdown(f"> {content_preview}…")
+        render_sources(msg.get("sources", []))
 
 # ── Chat input ───────────────────────────────────────────────────────────
 if prompt := st.chat_input("Ask a question about your documents…"):
-    # Append user message
     st.session_state.messages.append({"role": "user", "content": prompt, "sources": []})
     with st.chat_message("user"):
         st.markdown(prompt)
 
-    # Call API
     with st.chat_message("assistant"):
-        with st.spinner("Thinking…"):
-            result = ask_question(prompt)
+        result: dict = {"sources": [], "error": None}
+        answer = st.write_stream(stream_answer(prompt, result))
 
-        if result and "error" not in result:
-            answer = result.get("answer", "No answer received.")
-            sources = result.get("sources", [])
-            st.markdown(answer)
-
-            if sources:
-                with st.expander("📋 Sources", expanded=False):
-                    for idx, src in enumerate(sources, 1):
-                        doc_name = src.get("document", "Unknown")
-                        page = src.get("page", "N/A")
-                        content_preview = src.get("content", "")[:200]
-                        st.markdown(
-                            f'<span class="source-badge">Source {idx}</span>',
-                            unsafe_allow_html=True,
-                        )
-                        st.markdown(f"**📄 {doc_name}** — Page {page}")
-                        st.markdown(f"> {content_preview}…")
-
+        if result["error"]:
+            st.error(f"⚠️ {result['error']}")
             st.session_state.messages.append(
-                {"role": "assistant", "content": answer, "sources": sources}
-            )
-        elif result:
-            error_msg = f"⚠️ {result['error']}"
-            st.error(error_msg)
-            st.session_state.messages.append(
-                {"role": "assistant", "content": error_msg, "sources": []}
+                {"role": "assistant", "content": f"⚠️ {result['error']}", "sources": []}
             )
         else:
-            error_msg = "⚠️ Could not reach the API. Please check the connection."
-            st.error(error_msg)
+            render_sources(result["sources"])
             st.session_state.messages.append(
-                {"role": "assistant", "content": error_msg, "sources": []}
+                {"role": "assistant", "content": answer, "sources": result["sources"]}
             )

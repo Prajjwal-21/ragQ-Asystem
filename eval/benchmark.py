@@ -10,17 +10,17 @@ Usage:
 
 import json
 import os
+import shutil
+import statistics
 import sys
 import time
-import statistics
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.config import get_settings
 from src.rag_chain import RAGChain
-
 
 BENCHMARK_QUESTIONS = [
     "What is machine learning?",
@@ -174,6 +174,7 @@ def main():
         query_results.append(result)
 
     generate_benchmark_report(ingestion_results, query_results, output_dir)
+    shutil.rmtree("./chroma_db_bench", ignore_errors=True)
 
     print("\n" + "=" * 60)
     print("✅ Benchmark complete!")

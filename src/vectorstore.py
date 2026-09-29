@@ -12,6 +12,7 @@ from collections import defaultdict
 import chromadb
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
 
 from src.config import get_settings
 from src.embeddings import get_embedding_model
@@ -32,8 +33,13 @@ class VectorStoreManager:
         retriever = manager.get_retriever(k=5)
     """
 
-    def __init__(self) -> None:
-        """Initialise the Chroma vector store with persistent storage."""
+    def __init__(self, embeddings: Embeddings | None = None) -> None:
+        """Initialise the Chroma vector store with persistent storage.
+
+        Args:
+            embeddings: Embedding model to use.  Defaults to the Ollama model
+                        from the settings; tests inject a fake one.
+        """
         settings = get_settings()
         self._persist_dir: str = settings.chroma_persist_dir
         self._collection_name: str = settings.collection_name
@@ -43,7 +49,7 @@ class VectorStoreManager:
         self._client = chromadb.PersistentClient(path=self._persist_dir)
 
         # Build the LangChain Chroma wrapper on top of the client.
-        self._embeddings = get_embedding_model()
+        self._embeddings = embeddings or get_embedding_model()
         self._vectorstore = Chroma(
             client=self._client,
             collection_name=self._collection_name,
@@ -188,7 +194,7 @@ class VectorStoreManager:
         raw_docs = results.get("documents", [])
         raw_metas = results.get("metadatas", [])
 
-        for text, meta in zip(raw_docs, raw_metas):
+        for text, meta in zip(raw_docs, raw_metas, strict=True):
             documents.append(Document(page_content=text, metadata=meta or {}))
 
         logger.info("Retrieved %d document(s) from the collection", len(documents))

@@ -1,25 +1,60 @@
 """
-RAGAS Evaluation Script for the RAG Q&A System.
+Retrieval-strategy evaluation for the RAG Q&A System.
 
-Evaluates all three retrieval strategies (basic, hybrid, re-ranked) using
-RAGAS metrics: faithfulness, answer_relevancy, context_precision, context_recall.
-Uses Ollama (Llama 3.2) as the RAGAS judge — fully local, no API keys.
+Answers the 20 questions in eval_dataset.json with each retrieval strategy
+(basic, hybrid, re-ranked) and scores the answers with a local LLM judge
+(see eval/judge.py): faithfulness, answer correctness, context precision and
+context recall. Fully local — Ollama only, no API keys.
 
 Usage:
     python -m eval.evaluate_rag
+    JUDGE_MODEL=qwen2.5:7b python -m eval.evaluate_rag   # stronger judge
 """
 
 import json
 import os
+import shutil
+import statistics
 import sys
 import time
-from pathlib import Path
 from datetime import datetime
+from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from eval.judge import METRICS, Judge, aggregate, is_abstention, score_sample
 from src.config import get_settings
 from src.rag_chain import RAGChain
+
+SAMPLE_DOC = Path(__file__).resolve().parent.parent / "data" / "sample_docs" / "sample.txt"
+PERSIST_DIR = "./chroma_db_eval"
+
+# Settings shared by every strategy. The sample document is short, so small
+# chunks are needed for retrieval to actually choose between passages (at the
+# default 1000 characters it is only 3 chunks, and every strategy would
+# retrieve all of them). Temperature 0 makes answers reproducible.
+COMMON_SETTINGS = {
+    "CHUNK_SIZE": "300",
+    "CHUNK_OVERLAP": "50",
+    "LLM_TEMPERATURE": "0",
+    "CHROMA_PERSIST_DIR": PERSIST_DIR,
+}
+
+# Every strategy hands the LLM 4 chunks, so the comparison is fair. The
+# re-ranker picks its 4 from a wider pool of 8 candidates.
+STRATEGIES = [
+    ("Basic", {"ENABLE_HYBRID_SEARCH": "false", "ENABLE_RERANKING": "false", "RETRIEVER_K": "4"}),
+    ("Hybrid", {"ENABLE_HYBRID_SEARCH": "true", "ENABLE_RERANKING": "false", "RETRIEVER_K": "4"}),
+    (
+        "Re-ranked",
+        {
+            "ENABLE_HYBRID_SEARCH": "false",
+            "ENABLE_RERANKING": "true",
+            "RETRIEVER_K": "8",
+            "RERANKER_TOP_N": "4",
+        },
+    ),
+]
 
 
 def load_eval_dataset() -> list[dict]:
@@ -29,195 +64,138 @@ def load_eval_dataset() -> list[dict]:
         return json.load(f)
 
 
-def setup_rag_chain() -> RAGChain:
-    """Initialize and ingest the sample document into a fresh RAG chain."""
-    os.environ["CHROMA_PERSIST_DIR"] = "./chroma_db_eval"
+def build_chain(strategy_settings: dict) -> RAGChain:
+    """Create a RAG chain for one strategy and index the sample document."""
+    os.environ.update({**COMMON_SETTINGS, **strategy_settings})
     get_settings.cache_clear()
     chain = RAGChain()
-    sample_doc = Path(__file__).resolve().parent.parent / "data" / "sample_docs" / "sample.txt"
-    chain.ingest(str(sample_doc))
+    chain.ingest(str(SAMPLE_DOC))
     return chain
 
 
-def evaluate_strategy(
-    chain: RAGChain,
-    dataset: list[dict],
-    strategy: str,
-) -> dict:
-    """Run all questions through the RAG chain and collect results.
-
-    Args:
-        chain: The RAGChain instance.
-        dataset: List of {question, ground_truth} dicts.
-        strategy: Name of the strategy for labeling.
-
-    Returns:
-        Dict with strategy name, individual results, and aggregate metrics.
-    """
+def answer_questions(chain: RAGChain, dataset: list[dict], strategy: str) -> list[dict]:
+    """Ask every question and record the answer, contexts and latency."""
     results = []
-
     for item in dataset:
-        question = item["question"]
-        ground_truth = item["ground_truth"]
-
         start = time.time()
-        response = chain.ask(question)
+        try:
+            response = chain.ask(item["question"])
+            error = None
+        except Exception as exc:
+            # Record the failure so one bad question does not abort the run.
+            response, error = {"answer": "", "sources": []}, str(exc)
+            print(f"  [{strategy}] ⚠️  Failed: {exc}")
         latency = time.time() - start
 
-        answer = response.get("answer", "")
-        sources = response.get("sources", [])
-        contexts = [s.get("content", "") for s in sources]
-
-        results.append({
-            "question": question,
-            "answer": answer,
-            "ground_truth": ground_truth,
-            "contexts": contexts,
-            "latency_s": round(latency, 3),
-        })
-        print(f"  [{strategy}] Q: {question[:60]}... -> {latency:.2f}s")
-
-    return {"strategy": strategy, "results": results}
-
-
-def compute_ragas_metrics(eval_results: list[dict]) -> dict:
-    """Compute RAGAS metrics using Ollama as the judge LLM.
-
-    Falls back to manual proxy metrics if RAGAS is not installed.
-    """
-    try:
-        from ragas import evaluate as ragas_evaluate
-        from ragas.metrics import (
-            faithfulness,
-            answer_relevancy,
-            context_precision,
-            context_recall,
+        results.append(
+            {
+                "question": item["question"],
+                "ground_truth": item["ground_truth"],
+                "answer": response["answer"],
+                "contexts": [s["content"] for s in response["sources"]],
+                "latency_s": round(latency, 3),
+                "error": error,
+            }
         )
-        from ragas import EvaluationDataset, SingleTurnSample
-        from langchain_ollama import ChatOllama, OllamaEmbeddings
+        print(f"  [{strategy}] {latency:5.2f}s  {item['question'][:60]}")
+    return results
 
-        settings = get_settings()
 
-        samples = []
-        for r in eval_results:
-            samples.append(
-                SingleTurnSample(
-                    user_input=r["question"],
-                    response=r["answer"],
-                    reference=r["ground_truth"],
-                    retrieved_contexts=r["contexts"] if r["contexts"] else ["No context retrieved."],
-                )
-            )
-
-        eval_dataset = EvaluationDataset(samples=samples)
-
-        judge_llm = ChatOllama(
-            model=settings.llm_model,
-            base_url=settings.ollama_base_url,
+def score_results(judge: Judge, results: list[dict], reference_claims: dict) -> dict:
+    """Judge every answer in place and return the strategy's averages."""
+    scored = []
+    for i, r in enumerate(results, 1):
+        if r["error"]:
+            continue
+        r["scores"] = score_sample(
+            judge,
+            r["question"],
+            r["answer"],
+            r["contexts"],
+            reference_claims[r["question"]],
+            # The dataset marks questions the document cannot answer with a
+            # ground truth like "The document does not contain information…".
+            answerable=not is_abstention(r["ground_truth"]),
         )
-        judge_embeddings = OllamaEmbeddings(
-            model=settings.embedding_model,
-            base_url=settings.ollama_base_url,
-        )
+        scored.append(r["scores"])
+        print(f"  judged {i}/{len(results)}", end="\r")
 
-        result = ragas_evaluate(
-            dataset=eval_dataset,
-            metrics=[faithfulness, answer_relevancy, context_precision, context_recall],
-            llm=judge_llm,
-            embeddings=judge_embeddings,
-        )
-
-        return {
-            k: round(result[k], 4)
-            for k in ["faithfulness", "answer_relevancy", "context_precision", "context_recall"]
-        }
-    except ImportError:
-        print("\n⚠️  RAGAS not installed. Computing manual proxy metrics...")
-        return compute_manual_metrics(eval_results)
-    except Exception as e:
-        print(f"\n⚠️  RAGAS evaluation failed: {e}. Computing manual metrics...")
-        return compute_manual_metrics(eval_results)
+    metrics = aggregate(scored)
+    answered = [r for r in results if not r["error"]]
+    # The median, because the first question of a strategy also pays one-time
+    # costs such as loading the cross-encoder.
+    metrics["median_latency_s"] = (
+        round(statistics.median(r["latency_s"] for r in answered), 2) if answered else None
+    )
+    metrics["errors"] = len(results) - len(answered)
+    return metrics
 
 
-def compute_manual_metrics(eval_results: list[dict]) -> dict:
-    """Compute proxy metrics when RAGAS is unavailable.
-
-    - answer_rate: fraction of questions that got a non-empty answer
-    - has_context_rate: fraction with at least one retrieved context
-    - avg_context_count: average number of retrieved contexts
-    - avg_latency: average response time in seconds
-    """
-    n = len(eval_results)
-    if n == 0:
-        return {"answer_rate": 0, "has_context_rate": 0, "avg_context_count": 0, "avg_latency": 0}
-
-    return {
-        "answer_rate": round(sum(1 for r in eval_results if r["answer"].strip()) / n, 4),
-        "has_context_rate": round(sum(1 for r in eval_results if r["contexts"]) / n, 4),
-        "avg_context_count": round(sum(len(r["contexts"]) for r in eval_results) / n, 2),
-        "avg_latency": round(sum(r["latency_s"] for r in eval_results) / n, 3),
-    }
+def _fmt(value) -> str:
+    if value is None:
+        return "–"
+    return f"{value:.2f}" if isinstance(value, float) else str(value)
 
 
-def generate_report(
-    all_strategy_results: list[dict],
-    output_dir: Path,
-) -> None:
-    """Generate markdown and JSON reports."""
+def generate_report(all_results: list[dict], judge_model: str, output_dir: Path) -> None:
+    """Write evaluation_results.json and evaluation_results.md."""
     output_dir.mkdir(parents=True, exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-    # --- JSON report ---
     json_path = output_dir / "evaluation_results.json"
-    json_data = {
-        "timestamp": timestamp,
-        "strategies": all_strategy_results,
-    }
     with open(json_path, "w") as f:
-        json.dump(json_data, f, indent=2)
+        json.dump(
+            {
+                "timestamp": timestamp,
+                "judge_model": judge_model,
+                "settings": {"common": COMMON_SETTINGS, "strategies": dict(STRATEGIES)},
+                "strategies": all_results,
+            },
+            f,
+            indent=2,
+        )
 
-    # --- Markdown report ---
-    md_path = output_dir / "evaluation_results.md"
+    names = [r["strategy"] for r in all_results]
+    rows = [*METRICS, "false_refusal_rate", "correct_refusal_rate", "median_latency_s", "errors"]
     lines = [
         "# RAG Evaluation Results",
         "",
-        f"**Generated:** {timestamp}",
+        f"**Generated:** {timestamp} · **Judge:** `{judge_model}` · "
+        f"**Questions:** {len(all_results[0]['results']) if all_results else 0}",
         "",
-        "## Strategy Comparison",
+        "## Strategy comparison",
         "",
+        "| Metric | " + " | ".join(names) + " |",
+        "|---" * (len(names) + 1) + "|",
     ]
+    for key in rows:
+        lines.append(
+            f"| {key} | " + " | ".join(_fmt(r["metrics"].get(key)) for r in all_results) + " |"
+        )
 
-    if all_strategy_results:
-        metric_keys = list(all_strategy_results[0]["metrics"].keys())
-        header = "| Metric | " + " | ".join(r["strategy"] for r in all_strategy_results) + " |"
-        separator = "|" + "|".join(["---"] * (len(all_strategy_results) + 1)) + "|"
-        lines.extend([header, separator])
-        for key in metric_keys:
-            row = f"| {key} | "
-            row += " | ".join(str(r["metrics"].get(key, "N/A")) for r in all_strategy_results)
-            row += " |"
-            lines.append(row)
-
-    lines.extend(["", "## Per-Question Results", ""])
-
-    for sd in all_strategy_results:
-        lines.extend([
-            f"### {sd['strategy']}",
-            "",
-            "| # | Question | Latency (s) | Contexts |",
-            "|---|----------|-------------|----------|",
-        ])
+    lines.extend(["", "## Per-question results", ""])
+    for sd in all_results:
+        lines.extend(
+            [
+                f"### {sd['strategy']}",
+                "",
+                "| # | Question | Faithful | Correct | Ctx precision | Ctx recall | Latency (s) |",
+                "|---|---|---|---|---|---|---|",
+            ]
+        )
         for i, r in enumerate(sd["results"], 1):
-            q = r["question"][:50] + "..." if len(r["question"]) > 50 else r["question"]
-            lines.append(f"| {i} | {q} | {r['latency_s']} | {len(r['contexts'])} |")
+            s = r.get("scores", {})
+            q = r["question"] if len(r["question"]) <= 55 else r["question"][:52] + "…"
+            lines.append(
+                f"| {i} | {q} | {_fmt(s.get('faithfulness'))} | "
+                f"{_fmt(s.get('answer_correctness'))} | {_fmt(s.get('context_precision'))} | "
+                f"{_fmt(s.get('context_recall'))} | {r['latency_s']} |"
+            )
         lines.append("")
 
-    with open(md_path, "w") as f:
-        f.write("\n".join(lines))
-
-    print(f"\n📄 Reports saved to:")
-    print(f"   JSON: {json_path}")
-    print(f"   Markdown: {md_path}")
+    md_path = output_dir / "evaluation_results.md"
+    md_path.write_text("\n".join(lines))
+    print(f"\n📄 Reports saved to:\n   JSON: {json_path}\n   Markdown: {md_path}")
 
 
 def main():
@@ -229,41 +207,33 @@ def main():
     dataset = load_eval_dataset()
     print(f"\n📋 Loaded {len(dataset)} evaluation questions")
 
-    print("\n🔧 Initializing RAG chain...")
-    chain = setup_rag_chain()
+    settings = get_settings()
+    # Defaults to the app's own model; a larger model judges more reliably.
+    judge_model = os.environ.get("JUDGE_MODEL", settings.llm_model)
+    judge = Judge(judge_model, settings.ollama_base_url)
+    print(f"⚖️  Judge model: {judge_model}")
 
-    output_dir = Path(__file__).parent / "results"
+    # Ground-truth claims do not depend on the strategy: extract them once.
+    print("🔍 Extracting ground-truth claims…")
+    reference_claims = {
+        item["question"]: judge.extract_claims(item["ground_truth"]) or [] for item in dataset
+    }
+
+    shutil.rmtree(PERSIST_DIR, ignore_errors=True)
     all_results = []
-
-    strategies = [
-        ("Basic", False, False),
-        ("Hybrid", True, False),
-        ("Re-ranked", False, True),
-    ]
-
-    for name, hybrid, rerank in strategies:
-        print(f"\n{'─' * 40}")
-        print(f"📊 Evaluating: {name} strategy")
-        print(f"{'─' * 40}")
-
-        os.environ["ENABLE_HYBRID_SEARCH"] = str(hybrid).lower()
-        os.environ["ENABLE_RERANKING"] = str(rerank).lower()
-        get_settings.cache_clear()
-
-        chain = RAGChain()
-        sample_doc = Path(__file__).resolve().parent.parent / "data" / "sample_docs" / "sample.txt"
-        chain.ingest(str(sample_doc))
-
-        strategy_results = evaluate_strategy(chain, dataset, name)
-        metrics = compute_ragas_metrics(strategy_results["results"])
-        strategy_results["metrics"] = metrics
-        all_results.append(strategy_results)
+    for name, strategy_settings in STRATEGIES:
+        print(f"\n{'─' * 40}\n📊 Evaluating: {name}\n{'─' * 40}")
+        chain = build_chain(strategy_settings)
+        results = answer_questions(chain, dataset, name)
+        metrics = score_results(judge, results, reference_claims)
+        all_results.append({"strategy": name, "metrics": metrics, "results": results})
 
         print(f"\n  Metrics for {name}:")
         for k, v in metrics.items():
-            print(f"    {k}: {v}")
+            print(f"    {k}: {_fmt(v)}")
 
-    generate_report(all_results, output_dir)
+    generate_report(all_results, judge_model, Path(__file__).parent / "results")
+    shutil.rmtree(PERSIST_DIR, ignore_errors=True)
 
     print("\n" + "=" * 60)
     print("✅ Evaluation complete!")
